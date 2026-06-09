@@ -365,6 +365,68 @@ Replace the shadcn `base-nova` primitive layer (`@base-ui/react`) with the Radix
 
 ---
 
+# Phase 2.6 — Full shadcn Component Library Install
+
+## Goal
+
+Pre-install the complete shadcn/ui component library under `src/components/ui/` so the parser UI, dashboard, and history pages can compose from ready-made primitives without re-running `shadcn add` mid-feature.
+
+## Checklist
+
+- [x] Install all 56 shadcn components via `npx shadcn@latest add`.
+- [x] Add the supporting hook `src/hooks/use-mobile.ts`.
+- [x] Switch `components.json` style to `radix-nova`.
+- [x] Refresh `package.json` and `package-lock.json`.
+- [x] Fix `calendar.tsx` classNames key (`table` → `month_grid`) to match `react-day-picker@10` types.
+- [x] Suppress two genuine `react-hooks/set-state-in-effect` and one `react-hooks/purity` lint hit in shipped shadcn code with `eslint-disable-next-line` comments.
+- [x] Drop one unused `children` parameter in `combobox.tsx`.
+- [x] Repoint `components.json` CSS path back to the existing `src/index.css`.
+- [x] Run `npm run format` across the new files.
+- [x] Keep the project parseable, lintable, typecheckable, testable, and buildable.
+
+## Dependency Approvals (recorded)
+
+The following **previously unapproved** dependencies were added implicitly by `shadcn add` and explicitly accepted in this commit. They are now part of the approved baseline for the project:
+
+| Package | Purpose |
+| --- | --- |
+| `@radix-ui/react-slot` | Radix Slot primitive (used by Button + asChild) |
+| `radix-ui` | Consolidated Radix package (the rest of the Radix primitives) |
+| `@base-ui/react` | Required by the `combobox` shadcn component (Base UI is the upstream for the new shadcn combobox) |
+| `cmdk` | Command menu primitive (used by `command` component) |
+| `date-fns` | Date utilities (used by `calendar` + `react-day-picker`) |
+| `embla-carousel-react` | Carousel engine (used by `carousel` component) |
+| `@hookform/resolvers` | Resolver bridge for `react-hook-form` + zod/yup |
+| `react-hook-form` | Form state library (used by `form` component) |
+| `react-day-picker` | Date picker primitive (used by `calendar` component) |
+| `input-otp` | One-time-password input (used by `input-otp` component) |
+| `next-themes` | Theme provider (used by `sonner` toast theming) |
+| `react-resizable-panels` | Resizable panel groups (used by `resizable` component) |
+| `recharts` | Chart library (used by `chart` component) |
+| `sonner` | Toast notifications |
+| `vaul` | Drawer primitive |
+| `zod` | Schema validation (used by `form` component) |
+
+## Exit Criteria
+
+- [x] All 56 shadcn components compile (`npm run typecheck`).
+- [x] `npm run lint` reports 0 errors.
+- [x] `npm run format:check` reports 0 issues.
+- [x] `npm run test` still passes (21 tests).
+- [x] `npm run build` succeeds.
+- [x] `components.json` no longer points to a non-existent CSS path.
+
+### Phase 2.6 Verification
+
+- `npm run format:check`: passed
+- `npm run lint`: passed
+- `npm run typecheck`: passed
+- `npm run test`: passed (21 tests)
+- `npm run build`: passed
+- manual browser verification: not applicable — the new components are not yet imported by any route, so there is no UI surface to visually verify beyond the existing routes.
+
+---
+
 # Phase 3 — Deterministic Parser Core
 
 ## Goal
