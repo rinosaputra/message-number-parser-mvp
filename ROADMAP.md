@@ -271,9 +271,7 @@ Add reproducible browser-based smoke tests, coding-agent browser automation skil
 
 ## Goal
 
-Add email-and-password authentication and route protection through a single application-level Firebase Auth subscription, with route guards, Remember-me persistence, friendly errors, and TanStack Query cache cleanup on logout.
-
-## Checklist
+Add email-and-password authentication and route protection through a single application-level Firebase Auth subscription, with route guards, Remember-me persistence, friendly errors, and TanStack Query cache cleanup on logout.## Checklist
 
 - [x] Add a single app-level Firebase Auth provider.
 - [x] Subscribe to `onAuthStateChanged` exactly once at the provider level.
@@ -330,6 +328,40 @@ Add email-and-password authentication and route protection through a single appl
 - `npm run test`: passed (20 tests, includes `mapAuthError` cases)
 - `npm run build`: passed
 - manual Auth Emulator verification: documented in `README.md` (run on the user's machine via the Auth Emulator walk-through; Java/AUTH_EMULATOR_URL not available in this automated environment)
+
+---
+
+# Phase 2.5 — Base UI → Radix Primitive Migration
+
+## Goal
+
+Replace the shadcn `base-nova` primitive layer (`@base-ui/react`) with the Radix-style shadcn template (`@radix-ui/react-slot`) so future shadcn components can be added with `shadcn add` and the project tracks the official shadcn changelog path documented at <https://ui.shadcn.com/docs/changelog/2025-06-radix-ui>.
+
+## Checklist
+
+- [x] Confirm the only Base UI primitive in use is `Button` in `src/components/ui/button.tsx`.
+- [x] Rewrite `src/components/ui/button.tsx` to the Radix-style shadcn template (forwardRef + Slot for `asChild`).
+- [x] Preserve the public API consumers rely on: `variant`, `size`, `className`, plus standard HTML button props (`disabled`, `type`, `onClick`).
+- [x] Remove `@base-ui/react` from dependencies.
+- [x] Add `@radix-ui/react-slot` to dependencies.
+- [x] Switch `components.json` style from `base-nova` to `new-york`.
+- [x] Refresh `package-lock.json` via `npm install`.
+
+## Exit Criteria
+
+- [x] `src/components/ui/button.tsx` no longer imports from `@base-ui/react`.
+- [x] All three `Button` consumers compile without changes: `dashboard-page.tsx`, `login-form.tsx`, `register-form.tsx`.
+- [x] No `index.css` token changes were required.
+- [x] No tests were modified.
+
+### Phase 2.5 Verification
+
+- `npm run format:check`: passed
+- `npm run lint`: passed
+- `npm run typecheck`: passed
+- `npm run test`: passed (21 tests)
+- `npm run build`: passed
+- manual browser verification: blocked in this automated environment (Java/.env.local/Emulator not available); visual spot check on `/login` and `/dashboard` deferred to the user's machine.
 
 ---
 
