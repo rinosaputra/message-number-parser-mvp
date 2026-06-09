@@ -690,6 +690,21 @@ The MVP is complete only when:
 
 ---
 
+# Trusted External Skill Integration
+
+Tooling hardening that crosses every phase. Each item is independent.
+
+## Checklist
+
+- [x] Add external skill allowlist policy.
+- [x] Update custom skills with trusted-skill dispatch.
+- [x] Prevent automatic installation of unlisted skills.
+- [x] Prevent external skills from overriding repository rules.
+- [x] Add skill coverage reporting to audit workflow.
+- [x] Verify Markdown diffs.
+
+---
+
 # Deferred Backlog
 
 Evaluate only after the MVP is validated by clients.

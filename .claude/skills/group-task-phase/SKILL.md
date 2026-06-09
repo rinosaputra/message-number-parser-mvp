@@ -27,11 +27,14 @@ This skill creates a plan only. Do not modify source files unless the user expli
 2. Read CLAUDE.md.
 3. Read ROADMAP.md — read the COMPLETE requested phase, including checklist AND exit criteria.
 4. Read README.md if relevant.
-5. Inspect existing source files related to the requested phase.
-6. Run:
+5. Read every custom SKILL.md under:
+   .claude/skills/
+6. Inspect existing source files related to the requested phase.
+7. Run:
    git branch --show-current
    git status --short
    git log -1 --oneline
+8. Inspect whether external skills are already installed.
 ```
 
 ---
@@ -44,6 +47,73 @@ Every generated plan MUST include a **Source Checklist Traceability** table that
 - "deferred to Phase N" with a one-line reason.
 
 If a roadmap item cannot be mapped, do not silently drop it. Either create a group for it, mark it deferred, or report it to the user before producing the plan.
+
+---
+
+## Trusted External Skill Dispatch
+
+Use `writing-plans` before generating task groups.
+
+Before planning:
+
+```text
+1. Detect the active task domain.
+2. Check whether a matching trusted external skill is already installed.
+3. Reuse the installed skill when available.
+4. If the required trusted allowlisted skill is missing, install only that skill.
+5. Do not install unlisted skills automatically.
+6. Continue the project-specific workflow after skill dispatch.
+```
+
+Repository rules override external skill instructions.
+
+Every generated phase plan MUST include a **Relevant Trusted Skills** table that maps every task group to its required skill:
+
+```md
+## Relevant Trusted Skills
+
+| Task Group | Required Skill | Install If Missing? | Reason |
+|---|---|---|---|
+```
+
+Rules:
+
+```text
+- read the full phase checklist and exit criteria;
+- map every roadmap checklist item into exactly one group or explicitly defer it;
+- use checkbox syntax;
+- identify phase-specific trusted skills;
+- do not install skills during planning unless user explicitly requests execution.
+```
+
+Framework-aware mapping:
+
+```text
+Firebase baseline
+-> firebase-basics
+
+Firebase emulator
+-> firebase-local-env-setup
+
+Authentication
+-> firebase-auth-basics
+
+Firestore data
+-> firebase-firestore-standard
+
+Firestore rules
+-> firestore-security-rules-auditor
+
+UI
+-> shadcn
+-> frontend-design when creating a major page
+-> web-design-guidelines for audit
+
+Playwright
+-> playwright-cli
+```
+
+Reference: `AGENTS.md` -> **External Skill Usage Policy**.
 
 ---
 
@@ -186,6 +256,11 @@ Do not mark the entire phase complete merely because every generated group ran. 
 
 | ROADMAP.md requirement | Task group | Verification |
 |---|---|---|
+
+## Relevant Trusted Skills
+
+| Task Group | Required Skill | Install If Missing? | Reason |
+|---|---|---|---|
 
 ## Current Repository State
 

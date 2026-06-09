@@ -23,10 +23,13 @@ Run:
 2. Read CLAUDE.md.
 3. Read ROADMAP.md.
 4. Read README.md if it exists.
-5. Run:
+5. Read every custom SKILL.md under:
+   .claude/skills/
+6. Run:
    git branch --show-current
    git status --short
    git log -1 --oneline
+7. Inspect whether external skills are already installed.
 ```
 
 Inspect the repository tree only as needed.
@@ -47,6 +50,10 @@ Inspect the repository tree only as needed.
 5. Do not edit files.
 6. Recommend exactly one next small task.
 7. Keep the recommendation narrow enough for one logical commit.
+8. Detect the likely domain of the recommended next task.
+9. Report matching installed trusted skills.
+10. Report missing allowlisted skill if one is likely required.
+11. Do not install anything during `/continue`.
 
 ---
 
@@ -102,6 +109,11 @@ unless explicitly requested.
 ## Recommended Next Task
 
 - Exactly one small scoped task.
+
+## Relevant Trusted Skills
+
+- Installed:
+- Missing but likely required:
 
 ## Suggested Commit Message
 

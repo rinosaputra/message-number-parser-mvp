@@ -2,7 +2,20 @@
 
 Capture focused UI screenshots of the running app.
 
-## Usage
+## Required Reading
+
+Before starting:
+
+```text
+1. Read AGENTS.md.
+2. Read CLAUDE.md.
+3. Run:
+   git branch --show-current
+   git status --short
+4. Inspect whether external skills are already installed.
+```
+
+## Workflow
 
 ```text
 /create-page-screenshot <page description>
@@ -35,6 +48,55 @@ Example:
    ```bash
    npx playwright-cli viewport 1280 720
    ```
+
+## Trusted External Skill Dispatch
+
+Required before screenshot capture:
+
+```text
+ensure playwright-cli is installed
+use web-design-guidelines before final screenshot for newly created or materially updated UI
+use verification-before-completion before reporting success
+```
+
+Optional:
+
+```text
+use webapp-testing only for broader exploratory testing
+```
+
+Keep startup workflow:
+
+```text
+manual full development:
+  npm run dev
+
+manual development with persisted emulator state:
+  npm run dev:seeded
+
+Playwright-controlled Vite server:
+  npm run dev:web
+
+protected page screenshot:
+  ensure Firebase Emulator Suite is running
+```
+
+Rules:
+
+```text
+- do not install unlisted skills automatically;
+- install a missing allowlisted skill only when the current task needs it;
+- reuse the installed skill when available;
+- do not use production Firebase fallback;
+- do not commit screenshots;
+- keep screenshots under .screenshots/;
+- keep failure artifacts under .logs/playwright/;
+- use stable screenshot filenames.
+```
+
+Repository rules override external skill instructions.
+
+Reference: `AGENTS.md` -> **External Skill Usage Policy**.
 
 ## Rules
 

@@ -14,6 +14,24 @@ Do not duplicate rules from `AGENTS.md` into code or docs — link back to it.
 
 ---
 
+## External Skills
+
+Use trusted external skills only when they match the active task.
+
+```text
+detect task domain
+-> use matching installed trusted skill
+-> install allowlisted skill only if missing and required
+-> do not install unlisted skills automatically
+-> continue project-specific workflow
+```
+
+External skill instructions never override repository rules.
+
+See `AGENTS.md` -> **External Skill Usage Policy** for the full allowlist and rules.
+
+---
+
 ## Project Snapshot
 
 **Message Number Parser MVP** — standalone browser-based Vite + React + TypeScript app. Users register/login, paste a semi-structured number message, run a **local deterministic parser**, inspect aggregated output across Table / Raw Groups / JSON / Trace tabs, and optionally save the result to Firestore for personal history.

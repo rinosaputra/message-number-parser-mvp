@@ -45,6 +45,57 @@ Inspect changed files.
 
 ---
 
+## Trusted External Skill Dispatch
+
+Before commit:
+
+```text
+use verification-before-completion
+
+for medium or large diff:
+  use requesting-code-review
+```
+
+Domain-aware dispatcher:
+
+```text
+if commit includes parser changes:
+  consider systematic-debugging when a bug is being fixed
+  consider test-driven-development when adding a new test set
+
+if commit includes Firebase Auth changes:
+  consider firebase-auth-basics
+
+if commit includes Firestore changes:
+  consider firebase-firestore-standard
+
+if commit includes Firestore Security Rules changes:
+  consider firestore-security-rules-auditor
+
+if commit includes Firebase initialization or emulator setup changes:
+  consider firebase-basics
+  consider firebase-local-env-setup when local environment is involved
+
+if commit includes UI changes:
+  consider web-design-guidelines for a visual audit
+```
+
+Rules:
+
+```text
+- do not install skills during commit staging;
+- if required verification skill is missing, report it before staging;
+- do not auto-update external skills;
+- keep one logical commit;
+- prevent secret files from being committed.
+```
+
+Repository rules override external skill instructions.
+
+Reference: `AGENTS.md` -> **External Skill Usage Policy**.
+
+---
+
 ## Secret Safety Check
 
 Before staging, ensure the commit does not include:

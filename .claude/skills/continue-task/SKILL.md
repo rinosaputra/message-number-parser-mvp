@@ -29,11 +29,14 @@ Before changing files:
 2. Read CLAUDE.md.
 3. Read ROADMAP.md.
 4. Read README.md if relevant.
-5. Run:
+5. Read every custom SKILL.md under:
+   .claude/skills/
+6. Run:
    git branch --show-current
    git status --short
    git diff --stat
    git log -1 --oneline
+7. Inspect whether external skills are already installed.
 ```
 
 Inspect changed files first.
@@ -63,6 +66,54 @@ Inspect changed files first.
 11. If the active task is in the authentication phase, confirm Firebase Auth Emulator verification was performed before declaring the task complete.
 12. Do not push or merge automatically.
 13. Commit only if the user explicitly asks for a commit or if the active workflow already requires it.
+
+### Trusted External Skill Dispatch
+
+```text
+detect the active task domain
+-> check whether a matching trusted external skill is already installed
+-> reuse the installed skill when available
+-> install a missing allowlisted skill only when the current task needs it
+-> do not install unlisted skills automatically
+-> continue the project-specific workflow
+```
+
+Domain-aware mapping:
+
+```text
+if task contains bug, error, failure, hang, mismatch:
+  use systematic-debugging
+
+if task changes Firebase initialization or emulator setup:
+  use firebase-basics
+  use firebase-local-env-setup when local environment is involved
+
+if task changes Firebase Authentication:
+  use firebase-auth-basics
+
+if task changes Firestore persistence:
+  use firebase-firestore-standard
+
+if task changes Firestore Security Rules:
+  use firestore-security-rules-auditor
+
+if task changes UI:
+  use shadcn
+  use web-design-guidelines before completion
+
+if task changes React component architecture substantially:
+  consider vercel-composition-patterns
+
+if task involves rerender, query churn, or performance:
+  consider vercel-react-best-practices
+
+before reporting success:
+  use verification-before-completion
+```
+
+Do not install unrelated skills. Repository rules override external skill instructions.
+
+Reference: `AGENTS.md` -> **External Skill Usage Policy**.
 
 ---
 

@@ -43,14 +43,17 @@ Before editing:
 1. Read AGENTS.md.
 2. Read CLAUDE.md.
 3. Read the active ROADMAP.md phase.
-4. Audit existing components.
-5. Search the local Shadcn Studio reference block.
-6. Read the block README.md or BLOCK_DETAILS.md if available.
-7. Inspect:
+4. Read every custom SKILL.md under:
+   .claude/skills/
+5. Audit existing components.
+6. Search the local Shadcn Studio reference block.
+7. Read the block README.md or BLOCK_DETAILS.md if available.
+8. Inspect:
    E:\shadcn-ui-studio\nextjs\components\ui
-8. Run:
+9. Run:
    git branch --show-current
    git status --short
+10. Inspect whether external skills are already installed.
 ```
 
 Preserve user changes.
@@ -134,6 +137,44 @@ auth packages other than Firebase
 chart libraries unless specifically requested
 form libraries unless specifically requested
 ```
+
+---
+
+## Trusted External Skill Dispatch
+
+Workflow:
+
+```text
+audit existing UI
+-> inspect local Shadcn Studio reference
+-> use shadcn for official primitive lifecycle
+-> adapt Next.js block to Vite React
+-> use frontend-design for a new major page or visual redesign
+-> use web-design-guidelines before completion
+-> use vercel-composition-patterns only when component API becomes complex
+-> use vercel-react-best-practices only when performance evidence exists
+```
+
+Rules:
+
+```text
+- detect the active task domain;
+- check whether a matching trusted external skill is already installed;
+- reuse the installed skill when available;
+- install a missing allowlisted skill only when the current task needs it;
+- ensure shadcn is available;
+- ensure web-design-guidelines is available;
+- install frontend-design only for major visual tasks;
+- do not install optional React skills eagerly;
+- preserve src/ folder structure;
+- do not copy Next.js routing or server code;
+- do not install backend packages;
+- continue the project-specific workflow after skill dispatch.
+```
+
+Repository rules override external skill instructions.
+
+Reference: `AGENTS.md` -> **External Skill Usage Policy**.
 
 ---
 

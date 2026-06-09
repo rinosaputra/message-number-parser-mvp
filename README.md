@@ -367,3 +367,22 @@ Inspect the browser interactively:
 ```bash
 npx playwright-cli --help
 ```
+
+## Custom Skill Workflow
+
+Project-specific commands live under:
+
+```text
+.claude/skills/
+```
+
+Custom skills may use trusted external skills when relevant.
+
+Rules:
+
+* install allowlisted skills only when needed;
+* do not install unlisted skills automatically;
+* repository rules always override external skill instructions;
+* review skill updates before applying them.
+
+See [`AGENTS.md`](AGENTS.md) -> **External Skill Usage Policy** for the full allowlist.

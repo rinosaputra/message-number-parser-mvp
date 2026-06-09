@@ -32,10 +32,13 @@ Do not perform unrelated refactors.
 1. Read AGENTS.md.
 2. Read CLAUDE.md.
 3. Read ROADMAP.md.
-4. Run:
+4. Read every custom SKILL.md under:
+   .claude/skills/
+5. Run:
    git branch --show-current
    git status --short
    git diff --stat
+6. Inspect whether external skills are already installed.
 ```
 
 Preserve existing user changes.
@@ -51,6 +54,69 @@ npm run typecheck
 ```
 
 If the script does not exist, inspect `package.json` and use the closest configured TypeScript check.
+
+---
+
+## Trusted External Skill Dispatch
+
+Before patching:
+
+```text
+use systematic-debugging
+```
+
+When behavioral regression is involved:
+
+```text
+use test-driven-development
+```
+
+Before reporting fixed:
+
+```text
+use verification-before-completion
+```
+
+Conditional skills:
+
+```text
+Firebase SDK type issue
+-> firebase-basics
+
+Firebase Auth type issue
+-> firebase-auth-basics
+
+Firestore type issue
+-> firebase-firestore-standard
+
+React architecture issue
+-> vercel-react-best-practices only when relevant
+```
+
+Rules:
+
+```text
+- detect the active task domain;
+- check whether a matching trusted external skill is already installed;
+- reuse the installed skill when available;
+- install a missing allowlisted skill only when the current task needs it;
+- do not install unrelated skills;
+- do not install unlisted skills automatically;
+- continue the project-specific workflow after skill dispatch.
+```
+
+Do not:
+
+```text
+- hide errors with broad any;
+- weaken tsconfig;
+- add @ts-ignore without explicit approval;
+- install unrelated skills.
+```
+
+Repository rules override external skill instructions.
+
+Reference: `AGENTS.md` -> **External Skill Usage Policy**.
 
 ---
 

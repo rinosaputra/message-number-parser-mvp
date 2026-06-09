@@ -35,13 +35,74 @@ Before modifying files:
 2. Read CLAUDE.md.
 3. Read ROADMAP.md.
 4. Read README.md if it exists.
-5. Run:
+5. Read every custom SKILL.md under:
+   .claude/skills/
+6. Run:
    git branch --show-current
    git status --short
    git log -1 --oneline
+7. Inspect whether external skills are already installed.
+8. Inspect available skill CLI commands:
+   npx skills --help
 ```
 
 If Git is not initialized, report that clearly and continue only if the user requested initial setup.
+
+---
+
+## Trusted External Skill Dispatch
+
+Before implementation:
+
+```text
+1. Detect the active task domain.
+2. Check whether a matching trusted external skill is already installed.
+3. Reuse the installed skill when available.
+4. If the required trusted allowlisted skill is missing, install only that skill.
+5. Do not install unlisted skills automatically.
+6. Continue the project-specific workflow after skill dispatch.
+```
+
+Repository rules override external skill instructions.
+
+Domain-aware mapping for this project:
+
+```text
+repository or environment setup
+-> firebase-basics when Firebase setup is involved
+-> firebase-local-env-setup when emulator or local Firebase environment is involved
+
+authentication phase
+-> firebase-auth-basics
+
+Firestore persistence phase
+-> firebase-firestore-standard
+
+Firestore Security Rules
+-> firestore-security-rules-auditor
+
+UI phase
+-> shadcn
+-> web-design-guidelines after implementation
+
+debugging
+-> systematic-debugging
+
+before completion
+-> verification-before-completion
+```
+
+Rules:
+
+```text
+- detect earliest incomplete roadmap task;
+- install only required trusted skills;
+- run exactly one smallest implementation scope;
+- do not install skills for later phases;
+- do not eagerly install the full allowlist.
+```
+
+Reference: `AGENTS.md` -> **External Skill Usage Policy**.
 
 ---
 

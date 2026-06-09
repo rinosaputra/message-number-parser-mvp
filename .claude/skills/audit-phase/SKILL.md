@@ -72,10 +72,13 @@ Before auditing:
 2. Read CLAUDE.md.
 3. Read ROADMAP.md.
 4. Read README.md if it exists.
-5. Run:
+5. Read every custom SKILL.md under:
+   .claude/skills/
+6. Run:
    git branch --show-current
    git status --short
    git log -1 --oneline
+7. Inspect whether external skills are already installed.
 ```
 
 Then identify the requested phase in `ROADMAP.md`.
@@ -83,6 +86,52 @@ Then identify the requested phase in `ROADMAP.md`.
 ---
 
 ## Audit Method
+
+### Trusted External Skill Dispatch
+
+Use scope-specific trusted skills when they match the audited phase:
+
+```text
+all completed phases
+-> verification-before-completion
+
+Firebase setup phase
+-> firebase-basics
+
+Firebase emulator phase
+-> firebase-local-env-setup
+
+authentication phase
+-> firebase-auth-basics
+
+Firestore persistence phase
+-> firebase-firestore-standard
+
+Firestore rules phase
+-> firestore-security-rules-auditor
+
+UI phase
+-> web-design-guidelines
+
+Playwright or screenshot phase
+-> playwright-cli
+```
+
+Do not install any skill automatically during a read-only audit unless the user explicitly requests a complete tool-assisted audit.
+
+If a required skill is missing:
+
+```text
+report the missing allowlisted skill
+-> provide install command
+-> continue with best-effort repository audit
+```
+
+Repository rules override external skill instructions.
+
+Reference: `AGENTS.md` -> **External Skill Usage Policy**.
+
+---
 
 For every checklist item in the requested phase:
 
@@ -214,6 +263,11 @@ Use:
 - Branch:
 - Latest commit:
 - Working tree:
+
+## External Skill Coverage
+
+| Domain | Relevant Skill | Installed | Used | Notes |
+|---|---|---:|---:|---|
 
 ## Checklist Review
 
