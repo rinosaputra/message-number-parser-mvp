@@ -779,31 +779,31 @@ Save parsing snapshots and display user-owned parsing history.
 
 ## Checklist
 
-- [ ] Create parsing-history repository.
-- [ ] Create `createParsingRecord()`.
-- [ ] Create `listCurrentUserParsingRecords()`.
-- [ ] Create `getCurrentUserParsingRecordById()`.
-- [ ] Create `deleteCurrentUserParsingRecord()`.
-- [ ] Derive `userId` from Firebase Auth.
-- [ ] Add `serverTimestamp()` for `createdAt`.
-- [ ] Add `serverTimestamp()` for `updatedAt`.
-- [ ] Add TanStack Query list hook.
-- [ ] Add TanStack Query detail hook.
-- [ ] Add TanStack Query create mutation.
-- [ ] Add TanStack Query delete mutation.
-- [ ] Invalidate history cache after create.
-- [ ] Invalidate history cache after delete.
-- [ ] Add `Save Result` button.
-- [ ] Disable save until parsing succeeds.
-- [ ] Add title field with sensible default.
-- [x] Create `/history` — `HistoryPage` at `src/pages/history-page.tsx` with loading/empty/error states + `formatParsingSummary` helper + `HistoryListItem` card. Group 4.
-- [x] Create `/history/:parsingId` — `ParsingDetailPage` at `src/pages/parsing-detail-page.tsx` with loading/not-found/populated states. Group 5.
-- [x] Add history empty state — `HistoryEmptyState` component in `src/features/parsing-history/components/`. Group 4.
-- [x] Add history loading state — `HistoryLoadingState` component in `src/features/parsing-history/components/`. Group 4.
-- [x] Add history error state — `HistoryErrorState` component in `src/features/parsing-history/components/`. Group 4.
-- [x] Add parsing-detail view — `ParsingDetailView` reuses `ParserResultView` with a rehydrated `ParserResult`. Group 5.
-- [x] Add delete confirmation — `DeleteParsingRecordDialog` (AlertDialog) plus `useDeleteParsingRecordWithRedirect` hook that navigates to `/history` on success. Group 5.
-- [x] Handle unauthorized or missing record — page treats `query.data === null` as "not found" and renders a friendly empty state with a back link. Group 5.
+- [x] Create parsing-history repository. Group 1 — `src/features/parsing-history/lib/firestore-parsing-records.ts`; 12 unit tests in `__TESTS__/firestore-parsing-records.test.ts`. _landed in `9e77513`_
+- [x] Create `createParsingRecord()`. Group 1 — same file; returns the persisted record with its generated `id`. _landed in `9e77513`_
+- [x] Create `listCurrentUserParsingRecords()`. Group 1 — `where("userId","==",uid) + orderBy("createdAt","desc") + limit(50)`. _landed in `9e77513`_
+- [x] Create `getCurrentUserParsingRecordById()`. Group 1 — returns `null` on not-found. _landed in `9e77513`_
+- [x] Create `deleteCurrentUserParsingRecord()`. Group 1 — `deleteDoc(doc(db, "parsingRecords", id))`. _landed in `9e77513`_
+- [x] Derive `userId` from Firebase Auth. Group 1 — `requireCurrentUser()` throws `FirestoreAuthError` on guest; `uid` is never read from a form input. _landed in `9e77513`_
+- [x] Add `serverTimestamp()` for `createdAt`. Group 1 — `serverTimestamp()` on create; `ParsingRecordDocument.createdAt: Timestamp`. _landed in `9e77513`_
+- [x] Add `serverTimestamp()` for `updatedAt`. Group 1 — same. _landed in `9e77513`_
+- [x] Add TanStack Query list hook. Group 2 — `useParsingHistoryList(uid)`; key = `parsingKeys.list(uid)`, `enabled: uid.length > 0`. _landed in `9e77513`_
+- [x] Add TanStack Query detail hook. Group 2 — `useParsingHistoryDetail(uid, parsingId)`; key = `parsingKeys.detail(uid, parsingId)`, disabled until both args non-empty. _landed in `9e77513`_
+- [x] Add TanStack Query create mutation. Group 2 — `useSaveParsingRecord(uid)`; calls `createParsingRecord`; invalidates the list. _landed in `9e77513`_
+- [x] Add TanStack Query delete mutation. Group 2 — `useDeleteParsingRecord(uid)`; invalidates both list and detail. _landed in `9e77513`_
+- [x] Invalidate history cache after create. Group 2 — `void queryClient.invalidateQueries({ queryKey: parsingKeys.list(uid) })`. _landed in `9e77513`_
+- [x] Invalidate history cache after delete. Group 2 — same for both list and detail. _landed in `9e77513`_
+- [x] Add `Save Result` button. Group 3 — `<SaveParsingCard />` mounted in `src/pages/new-parsing-page.tsx`. _landed in `3292789`_
+- [x] Disable save until parsing succeeds. Group 3 — `submitEnabled = trimmedTitle.length > 0 && canSave`; input rendered only when `hasResult`. _landed in `3292789`_
+- [x] Add title field with sensible default. Group 3 — `useDefaultParsingTitle(code)` returns `${code} — yyyy-MM-dd HH:mm`; placeholder fallback when `code` is empty. _landed in `3292789`_
+- [x] Create `/history` — `HistoryPage` at `src/pages/history-page.tsx` with loading/empty/error states + `formatParsingSummary` helper + `HistoryListItem` card. _landed in `9ac77c9`_
+- [x] Create `/history/:parsingId` — `ParsingDetailPage` at `src/pages/parsing-detail-page.tsx` with loading/not-found/populated states. _landed in `b3ba415`_
+- [x] Add history empty state — `HistoryEmptyState` component in `src/features/parsing-history/components/`. _landed in `9ac77c9`_
+- [x] Add history loading state — `HistoryLoadingState` component in `src/features/parsing-history/components/`. _landed in `9ac77c9`_
+- [x] Add history error state — `HistoryErrorState` component in `src/features/parsing-history/components/`. _landed in `9ac77c9`_
+- [x] Add parsing-detail view — `ParsingDetailView` reuses `ParserResultView` with a rehydrated `ParserResult`. _landed in `b3ba415`_
+- [x] Add delete confirmation — `DeleteParsingRecordDialog` (AlertDialog) plus `useDeleteParsingRecordWithRedirect` hook that navigates to `/history` on success. _landed in `b3ba415`_
+- [x] Handle unauthorized or missing record — page treats `query.data === null` as "not found" and renders a friendly empty state. _landed in `b3ba415`_
 
 ## Stored Snapshot
 
@@ -840,6 +840,18 @@ updatedAt
 - `npm run test`: passed (added focused tests for `ParsingDetailPage` loading / not-found / populated / delete confirmation flow; full suite green)
 - `npm run build`: passed
 - manual browser verification: blocked (no `.env.local` / Firebase project in this environment; navigation to `/history/:parsingId` covered by unit + smoke tests)
+
+### Phase 6 Audit
+
+- `npm run format:check`: passed
+- `npm run lint`: passed (0 errors)
+- `npm run typecheck`: passed
+- `npm run test`: passed (153 passed | 5 skipped — 158 total across 24 test files; +44 Phase 6 tests over the 109 baseline)
+- `npm run build`: passed
+- Focused test pass on the Phase 6 surface: 58 tests across 10 files (all green)
+- Firebase manual verification: blocked (no `.env.local` / Firebase project in this automated environment)
+- Full audit report: [`.logs/phase-6-audit.md`](.logs/phase-6-audit.md)
+- Status: **Phase 6 is complete.** All 25 checklist items and all 6 exit criteria are verified.
 
 ---
 

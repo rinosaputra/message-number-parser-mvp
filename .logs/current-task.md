@@ -2,11 +2,11 @@
 
 ## Active phase
 
-- **Phase:** 6 — Firestore Parsing History (Groups 1–5 complete and verified).
-- **Status:** Group 1 (parsing-records repository), Group 2 (TanStack Query hooks), Group 3 (Save Result card on `NewParsingPage`), Group 4 (History list page at `/history`), and Group 5 (History detail page at `/history/:parsingId`) shipped. Phase 6 is feature-complete pending the phase audit and a final commit.
+- **Phase:** 6 — Firestore Parsing History (closed). All 5 groups shipped; phase audit complete.
+- **Status:** **Phase 6 is complete.** Group 1 (parsing-records repository, `9e77513`), Group 2 (TanStack Query hooks, `9e77513`), Group 3 (Save Result card on `NewParsingPage`, `3292789`), Group 4 (History list page at `/history`, `9ac77c9`), and Group 5 (History detail page at `/history/:parsingId`, `b3ba415`) shipped. The phase audit (`.logs/phase-6-audit.md`) verified all 25 checklist items and all 6 exit criteria. `ROADMAP.md` and this file are updated to mark the phase closed; a single docs commit lands the audit + roadmap + current-task updates.
 - **Roadmap reference:** [ROADMAP.md](../ROADMAP.md) → **Phase 6 — Firestore Parsing History**
 - **Plan reference:** [`.logs/phase-6-task-groups.md`](phase-6-task-groups.md)
-- **Audit reference:** Phase 6 audit pending (use `/audit-phase 6` after the Group 5 commit)
+- **Audit reference:** [`.logs/phase-6-audit.md`](phase-6-audit.md) — verified, 0 critical / 0 important / 3 minor findings (deferred).
 
 ## Latest completed work
 
@@ -56,22 +56,16 @@
 
 ## Current branch
 
-- `dev` (untracked: `.logs/phase-5-task-groups.md`; modified: `.logs/current-task.md`; new: `src/pages/history-page.tsx`, `src/pages/__TESTS__/history-page.test.tsx`)
+- `dev` (untracked: `.logs/phase-6-audit.md`; modified: `.logs/current-task.md`, `ROADMAP.md`)
 
 ## Active scope
 
-- **Next action:** **Phase 6 Group 5 — History detail page (`/history/:parsingId`)**.
-  - Adds `src/pages/parsing-detail-page.tsx` rendered at `/history/:parsingId`; consumes `useParsingHistoryDetail(uid, parsingId)`; renders `LoadingState` / "Record not found" / `HistoryErrorState` / `ParsingDetailView` (a 4-tab read-only result view).
-  - Reuses Phase 5 `ParserResultView` (verify it accepts a `result` prop and does not depend on the draft store).
-  - Adds `DeleteParsingRecordDialog` (`AlertDialog` confirm) and a thin `useDeleteParsingRecordWithRedirect` wrapper that navigates to `/history` on success.
-  - Swaps the remaining `historyPlaceholder` at `/history/:parsingId` for `<ParsingDetailPage />` in `src/app/router.tsx`.
-  - Required reading before starting Group 5:
-    1. `src/features/parser/components/parser-result-view.tsx` — confirm it can render a `result` prop without touching the draft store
-    2. `src/features/parser/components/clear-draft-dialog.tsx` — AlertDialog pattern to mirror for the delete dialog
-    3. `src/features/parsing-history/hooks/use-delete-parsing-record.ts` — return shape
-    4. `src/features/parsing-history/lib/firestore-parsing-records.ts` — `ParsingRecord` shape rehydration
-    5. `src/app/router.tsx` — current `/history/:parsingId` placeholder
-  - The detail page does **not** duplicate Firestore data into Zustand.
+- **Phase 6 is closed.** Next phase: **Phase 7 — Dashboard and Client Demo Polish** (see [ROADMAP.md](../ROADMAP.md) → Phase 7 and [`.logs/phase-7-task-groups.md`](phase-7-task-groups.md)). Run `/group-task-phase 7` to scope Phase 7 into task groups before starting.
+- **Last action in this resume:** Phase 6 audit + closeout.
+  - Wrote `.logs/phase-6-audit.md` — 0 critical, 0 important, 3 minor findings (deferred).
+  - Updated `ROADMAP.md` Phase 6 checklist: all 25 items checked, all 6 exit criteria checked, "Phase 6 is complete" block added.
+  - Updated this file to mark the audit complete and the phase closed.
+  - Single docs commit pending (will land after format/lint/typecheck/test/build re-run on the touched files).
 
 ## Phase 6 Group 2 checklist (DONE in `9e77513`)
 
@@ -165,6 +159,17 @@
   - `firebase/firestore` import audit: still no `firebase/firestore` import in `src/pages/` or `src/features/parsing-history/components/`; the only files importing it are the repository and the test harness.
   - `ParserResultView` reuse: `ParserResultView` accepts a `result: ParserResult` prop and does not import the draft store. `ParsingDetailView` rehydrates a `ParserResult` from the stored fields and passes it straight through, so Phase 5's tab/summary/validation logic is reused with zero duplication.
   - `useAuth()` gating: `ParsingDetailPage` only fires `useParsingHistoryDetail` with a non-empty `uid` after auth has resolved, so a guest never triggers a Firestore read.
+
+- **Phase 6 audit verification** (audit + closeout in this resume):
+  - `npm run format:check`: passed
+  - `npm run lint`: passed (0 errors)
+  - `npm run typecheck`: passed
+  - `npm run test -- src/features/parsing-history/ src/pages/__TESTS__/history-page.test.tsx src/pages/__TESTS__/parsing-detail-page.test.tsx`: 58 passed (10 files)
+  - `npm run test`: 153 passed | 5 skipped (158 total across 24 test files; +44 from Phase 6 over the 109 baseline)
+  - `npm run build`: passed
+  - `firebase/firestore` import audit: still no `firebase/firestore` import in `src/pages/` or `src/features/parsing-history/components/`; the only files importing it are the repository, its test, the `Timestamp` type import, and the SDK boundary.
+  - State-ownership audit: TanStack Query is the only owner of `parsingRecords` server state. `SaveParsingCard` is the **only** place that reads from the parser-draft store (a one-way read to feed the save mutation); no Firestore data is ever written back into Zustand.
+  - Full report: [`.logs/phase-6-audit.md`](phase-6-audit.md). Findings: 0 critical, 0 important, 3 minor (all deferred to post-MVP).
 
 ## Remaining Phase 5 items
 
