@@ -13,6 +13,7 @@ const FULL_ENV: Record<string, string> = {
   VITE_FIREBASE_STORAGE_BUCKET: "test.appspot.com",
   VITE_FIREBASE_MESSAGING_SENDER_ID: "1234567890",
   VITE_FIREBASE_APP_ID: "1:1234567890:web:abc",
+  VITE_FIREBASE_MEASUREMENT_ID: "G-TEST1234",
 };
 
 describe("loadFirebaseEnv", () => {
@@ -25,6 +26,7 @@ describe("loadFirebaseEnv", () => {
       storageBucket: "test.appspot.com",
       messagingSenderId: "1234567890",
       appId: "1:1234567890:web:abc",
+      measurementId: "G-TEST1234",
     });
     expect(Object.isFrozen(env)).toBe(true);
   });
@@ -69,6 +71,21 @@ describe("loadFirebaseEnv", () => {
       expect(error).toBeInstanceOf(FirebaseEnvError);
       if (!(error instanceof FirebaseEnvError)) return;
       expect(error.missingKeys).toEqual(["VITE_FIREBASE_API_KEY", "VITE_FIREBASE_AUTH_DOMAIN"]);
+    }
+  });
+
+  it("throws when measurementId is missing", () => {
+    const partial = {
+      ...FULL_ENV,
+      VITE_FIREBASE_MEASUREMENT_ID: undefined,
+    };
+    try {
+      loadFirebaseEnv(partial);
+      expect.fail("expected loadFirebaseEnv to throw");
+    } catch (error) {
+      expect(error).toBeInstanceOf(FirebaseEnvError);
+      if (!(error instanceof FirebaseEnvError)) return;
+      expect(error.missingKeys).toEqual(["VITE_FIREBASE_MEASUREMENT_ID"]);
     }
   });
 
@@ -123,6 +140,7 @@ describe("VITE_FIREBASE_ENV_KEYS", () => {
       "VITE_FIREBASE_STORAGE_BUCKET",
       "VITE_FIREBASE_MESSAGING_SENDER_ID",
       "VITE_FIREBASE_APP_ID",
+      "VITE_FIREBASE_MEASUREMENT_ID",
     ]);
   });
 });

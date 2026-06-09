@@ -4,7 +4,8 @@ type FirebaseEnvKey =
   | "VITE_FIREBASE_PROJECT_ID"
   | "VITE_FIREBASE_STORAGE_BUCKET"
   | "VITE_FIREBASE_MESSAGING_SENDER_ID"
-  | "VITE_FIREBASE_APP_ID";
+  | "VITE_FIREBASE_APP_ID"
+  | "VITE_FIREBASE_MEASUREMENT_ID";
 
 export type FirebaseEnv = Readonly<{
   apiKey: string;
@@ -13,6 +14,7 @@ export type FirebaseEnv = Readonly<{
   storageBucket: string;
   messagingSenderId: string;
   appId: string;
+  measurementId: string;
 }>;
 
 export const VITE_FIREBASE_ENV_KEYS: readonly FirebaseEnvKey[] = [
@@ -22,6 +24,7 @@ export const VITE_FIREBASE_ENV_KEYS: readonly FirebaseEnvKey[] = [
   "VITE_FIREBASE_STORAGE_BUCKET",
   "VITE_FIREBASE_MESSAGING_SENDER_ID",
   "VITE_FIREBASE_APP_ID",
+  "VITE_FIREBASE_MEASUREMENT_ID",
 ] as const;
 
 export class FirebaseEnvError extends Error {
@@ -65,5 +68,6 @@ export function loadFirebaseEnv(source: EnvSource = import.meta.env): FirebaseEn
     storageBucket: readEnv(source, "VITE_FIREBASE_STORAGE_BUCKET") as string,
     messagingSenderId: readEnv(source, "VITE_FIREBASE_MESSAGING_SENDER_ID") as string,
     appId: readEnv(source, "VITE_FIREBASE_APP_ID") as string,
+    measurementId: readEnv(source, "VITE_FIREBASE_MEASUREMENT_ID") as string,
   });
 }
