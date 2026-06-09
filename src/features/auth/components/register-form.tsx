@@ -1,6 +1,10 @@
 import { useState, type FormEvent } from "react";
 
+import { Eye, EyeSlash } from "@phosphor-icons/react";
+
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { registerWithEmail, type RegisterArgs } from "@/features/auth/lib/auth-actions";
 import { mapAuthError, type AuthErrorLike } from "@/features/auth/lib/auth-errors";
 
@@ -13,6 +17,8 @@ export function RegisterForm({ onSuccess, onError }: RegisterFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,64 +54,88 @@ export function RegisterForm({ onSuccess, onError }: RegisterFormProps) {
   }
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-      <h2 className="text-xl font-semibold">Create an account</h2>
+    <form className="space-y-4" onSubmit={handleSubmit}>
+      <div className="space-y-1">
+        <Label htmlFor="email" className="leading-5">
+          Email address
+        </Label>
+        <Input
+          id="email"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="Enter your email address"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+      </div>
+
+      <div className="space-y-1">
+        <Label htmlFor="password" className="leading-5">
+          Password
+        </Label>
+        <div className="relative">
+          <Input
+            id="password"
+            type={isPasswordVisible ? "text" : "password"}
+            required
+            autoComplete="new-password"
+            placeholder="••••••••••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="pr-9"
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => setIsPasswordVisible((v) => !v)}
+            className="text-muted-foreground absolute inset-y-0 right-0 rounded-l-none hover:bg-transparent"
+            aria-label={isPasswordVisible ? "Hide password" : "Show password"}
+          >
+            {isPasswordVisible ? <EyeSlash /> : <Eye />}
+          </Button>
+        </div>
+      </div>
+
+      <div className="space-y-1">
+        <Label htmlFor="confirmPassword" className="leading-5">
+          Confirm password
+        </Label>
+        <div className="relative">
+          <Input
+            id="confirmPassword"
+            type={isConfirmPasswordVisible ? "text" : "password"}
+            required
+            autoComplete="new-password"
+            placeholder="••••••••••••••••"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            className="pr-9"
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => setIsConfirmPasswordVisible((v) => !v)}
+            className="text-muted-foreground absolute inset-y-0 right-0 rounded-l-none hover:bg-transparent"
+            aria-label={isConfirmPasswordVisible ? "Hide password" : "Show password"}
+          >
+            {isConfirmPasswordVisible ? <EyeSlash /> : <Eye />}
+          </Button>
+        </div>
+      </div>
 
       {error && (
         <div
           role="alert"
-          className="border-destructive/30 bg-destructive/5 text-destructive rounded-lg border px-3 py-2 text-sm"
+          className="border-destructive/30 bg-destructive/5 text-destructive rounded-md border px-3 py-2 text-sm"
         >
           {error}
         </div>
       )}
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="email" className="text-sm font-medium">
-          Email
-        </label>
-        <input
-          id="email"
-          type="email"
-          required
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="border-input placeholder:text-muted-foreground focus-visible:border-ring h-9 rounded-md border bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none"
-        />
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="password" className="text-sm font-medium">
-          Password
-        </label>
-        <input
-          id="password"
-          type="password"
-          required
-          autoComplete="new-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="border-input placeholder:text-muted-foreground focus-visible:border-ring h-9 rounded-md border bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none"
-        />
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="confirmPassword" className="text-sm font-medium">
-          Confirm password
-        </label>
-        <input
-          id="confirmPassword"
-          type="password"
-          required
-          autoComplete="new-password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          className="border-input placeholder:text-muted-foreground focus-visible:border-ring h-9 rounded-md border bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none"
-        />
-      </div>
-
-      <Button disabled={isSubmitting} type="submit">
+      <Button disabled={isSubmitting} className="w-full" type="submit">
         {isSubmitting ? "Creating account..." : "Create account"}
       </Button>
     </form>

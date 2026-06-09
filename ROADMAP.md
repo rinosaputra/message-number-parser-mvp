@@ -459,11 +459,11 @@ package.json         # +@phosphor-icons/react, +@fontsource/source-serif-4, +@fo
 
 The following **previously unapproved** dependencies were added in this phase:
 
-| Package | Purpose |
-| --- | --- |
-| `@phosphor-icons/react` | Phosphor React icon library (Claude theme default) |
-| `@fontsource/source-serif-4` | Self-hosted Source Serif 4 (Claude body font) |
-| `@fontsource/jetbrains-mono` | Self-hosted JetBrains Mono (Claude mono font) |
+| Package                      | Purpose                                            |
+| ---------------------------- | -------------------------------------------------- |
+| `@phosphor-icons/react`      | Phosphor React icon library (Claude theme default) |
+| `@fontsource/source-serif-4` | Self-hosted Source Serif 4 (Claude body font)      |
+| `@fontsource/jetbrains-mono` | Self-hosted JetBrains Mono (Claude mono font)      |
 
 ## Checklist
 
