@@ -70,9 +70,7 @@ export async function signOut(page: Page): Promise<void> {
  * succession.
  */
 export function uniqueEmail(): string {
-  return `${TEST_USER_PREFIX}${Date.now()}-${Math.random()
-    .toString(36)
-    .slice(2, 8)}@example.test`;
+  return `${TEST_USER_PREFIX}${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.test`;
 }
 
 export const SHARED_TEST_PASSWORD = TEST_PASSWORD;

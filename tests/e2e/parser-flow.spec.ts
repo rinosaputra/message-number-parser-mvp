@@ -87,7 +87,10 @@ test("Clear draft button resets the textarea", async ({ page }) => {
   await clearButton.click();
 
   // Confirmation dialog appears — confirm the clear.
-  await page.getByRole("button", { name: /clear draft/i }).last().click();
+  await page
+    .getByRole("button", { name: /clear draft/i })
+    .last()
+    .click();
 
   await expect(textarea).toHaveValue("");
 });

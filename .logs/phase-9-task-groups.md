@@ -14,53 +14,53 @@ Add a Firestore-backed configuration domain for reusable parser presets, draft a
 
 ## Source Checklist Traceability
 
-| ROADMAP.md requirement                                                                          | Task group                                | Verification                                                          |
-| ----------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------- |
-| Define parser-preset types                                                                      | G1 - Parser-domain types & Zod schemas    | `src/features/parser-config/types/parser-preset.ts` exports `ParserPresetDocument` |
-| Define parser-version types                                                                     | G1 - Parser-domain types & Zod schemas    | `parser-version.ts` exports `ParserVersionDocument` with `lifecycle`  |
-| Define transformation-step types                                                                | G1 - Parser-domain types & Zod schemas    | `transformation-step.ts` exports the discriminated union              |
-| Define example-case types                                                                       | G1 - Parser-domain types & Zod schemas    | `example-case.ts` exports `ExampleCaseDocument`                       |
-| Define output-configuration types                                                               | G1 - Parser-domain types & Zod schemas    | `output-configuration.ts` exports `OutputConfiguration` (used later in Phase 11.5) |
-| Define parser-version lifecycle `draft` / `published`                                           | G1 - Parser-domain types & Zod schemas    | `ParserVersionLifecycle` Zod enum, snapshot vs draft branch           |
-| Add Zod schemas for Firestore write boundaries                                                  | G1 - Parser-domain types & Zod schemas    | `*.schema.ts` files parse sample payloads                             |
-| Add schema-version field for future migrations                                                  | G1 - Parser-domain types & Zod schemas    | `schemaVersion: 1` literal in every document interface                |
-| Create parser-preset repository                                                                 | G2 - Parser-config repositories           | `firestore-parser-presets.ts` derives `userId` from `auth.currentUser` |
-| Create parser-version repository                                                                | G2 - Parser-config repositories           | `firestore-parser-versions.ts` with nested collection writes          |
-| Create example-case repository                                                                  | G2 - Parser-config repositories           | `firestore-example-cases.ts` with nested sub-collection writes        |
-| Derive `userId` from Firebase Auth                                                              | G2 - Parser-config repositories           | `requireCurrentUser()` pattern reused from `parsing-records`           |
-| Add `serverTimestamp()` for create/update                                                       | G2 - Parser-config repositories           | Repository calls `serverTimestamp()` for `createdAt`/`updatedAt`       |
-| Prevent updates to published parser versions                                                    | G2 - Parser-config repositories           | `updateParserVersion` rejects `lifecycle === "published"` client-side  |
-| Add query-key factory entries                                                                   | G3 - Parser-config query keys & hooks     | `parser-config.keys.ts` mirrors `parsing-history.keys.ts` shape        |
-| Add TanStack Query list, detail, create, update, publish, delete hooks                          | G3 - Parser-config query keys & hooks     | One `use*` hook per operation, `uid`/`id` disabled-when-empty pattern  |
-| Invalidate relevant caches after mutations                                                      | G3 - Parser-config query keys & hooks     | `onSuccess` invalidates list and detail keys per call site            |
-| Extend Firestore Rules for parser presets                                                       | G4 - Firestore rules extension            | `match /parserPresets/{parserPresetId}` in `firestore.rules`          |
-| Extend Firestore Rules for nested versions                                                      | G4 - Firestore rules extension            | `match /parserPresets/{...}/versions/{...}` block with immutability    |
-| Extend Firestore Rules for nested example cases                                                 | G4 - Firestore rules extension            | `match /parserPresets/{...}/versions/{...}/exampleCases/{...}` block   |
-| Deny guest access                                                                               | G4 - Firestore rules extension            | `isSignedIn()` guard on every read/write                              |
-| Deny cross-user access                                                                         | G4 - Firestore rules extension            | `isOwner(userId)` for read/write; `userId == request.auth.uid` on create |
-| Prevent ownership reassignment                                                                 | G4 - Firestore rules extension            | `request.resource.data.userId == resource.data.userId` on update      |
-| Prevent mutation of published versions where rules can enforce it                              | G4 - Firestore rules extension            | `lifecycle == "published"` ⇒ `allow update, delete: if false`          |
-| Add automated Firestore Rules tests against the emulator                                        | G5 - Automated Firestore rules tests      | `tests/rules/parser-presets.spec.ts` runs via `@firebase/rules-unit-testing` |
-| Keep the existing H1 parser available as a built-in preset                                      | G6 - Built-in H1 preset & backward-compat | `BUILT_IN_PARSERS["h1"]` constant; `/parsing/new` still defaults to it |
-| Preserve existing `/parsing/new` journey                                                        | G6 - Built-in H1 preset & backward-compat | Default route still uses `parseNumberMessage`, no H1 removal          |
-| Document how built-in parsers differ from user-created presets                                  | G6 - Built-in H1 preset & backward-compat | `README.md` updated with "Built-in vs user-created" section            |
-| **Phase 9 Exit Criteria**: user can create, rename, list, open, and delete owned parser presets | G2 + G3 + G6 (data layer only — UI in Phase 11) | Repository + hooks + keys exist; manual hook call proves CRUD          |
-| **Phase 9 Exit Criteria**: user can create editable draft parser versions                       | G2 + G3 (data layer only — UI in Phase 11) | `createDraftParserVersion` returns `lifecycle: "draft"` document        |
-| **Phase 9 Exit Criteria**: user can publish immutable versions                                  | G2 + G3 + G4 (data layer only — UI in Phase 11) | `publishParserVersion` writes a new version; rules block mutation      |
-| **Phase 9 Exit Criteria**: user can save example cases                                          | G2 + G3 (data layer only — UI in Phase 11) | `addExampleCase` writes nested sub-collection document                 |
-| **Phase 9 Exit Criteria**: guest and cross-user access are denied by automated Rules tests      | G4 + G5                                   | Spec assertions pass against the rules emulator                        |
-| **Phase 9 Exit Criteria**: existing H1 parsing still works                                      | G6                                        | Existing parser-flow E2E still passes after G6 lands                   |
+| ROADMAP.md requirement                                                                          | Task group                                      | Verification                                                                       |
+| ----------------------------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Define parser-preset types                                                                      | G1 - Parser-domain types & Zod schemas          | `src/features/parser-config/types/parser-preset.ts` exports `ParserPresetDocument` |
+| Define parser-version types                                                                     | G1 - Parser-domain types & Zod schemas          | `parser-version.ts` exports `ParserVersionDocument` with `lifecycle`               |
+| Define transformation-step types                                                                | G1 - Parser-domain types & Zod schemas          | `transformation-step.ts` exports the discriminated union                           |
+| Define example-case types                                                                       | G1 - Parser-domain types & Zod schemas          | `example-case.ts` exports `ExampleCaseDocument`                                    |
+| Define output-configuration types                                                               | G1 - Parser-domain types & Zod schemas          | `output-configuration.ts` exports `OutputConfiguration` (used later in Phase 11.5) |
+| Define parser-version lifecycle `draft` / `published`                                           | G1 - Parser-domain types & Zod schemas          | `ParserVersionLifecycle` Zod enum, snapshot vs draft branch                        |
+| Add Zod schemas for Firestore write boundaries                                                  | G1 - Parser-domain types & Zod schemas          | `*.schema.ts` files parse sample payloads                                          |
+| Add schema-version field for future migrations                                                  | G1 - Parser-domain types & Zod schemas          | `schemaVersion: 1` literal in every document interface                             |
+| Create parser-preset repository                                                                 | G2 - Parser-config repositories                 | `firestore-parser-presets.ts` derives `userId` from `auth.currentUser`             |
+| Create parser-version repository                                                                | G2 - Parser-config repositories                 | `firestore-parser-versions.ts` with nested collection writes                       |
+| Create example-case repository                                                                  | G2 - Parser-config repositories                 | `firestore-example-cases.ts` with nested sub-collection writes                     |
+| Derive `userId` from Firebase Auth                                                              | G2 - Parser-config repositories                 | `requireCurrentUser()` pattern reused from `parsing-records`                       |
+| Add `serverTimestamp()` for create/update                                                       | G2 - Parser-config repositories                 | Repository calls `serverTimestamp()` for `createdAt`/`updatedAt`                   |
+| Prevent updates to published parser versions                                                    | G2 - Parser-config repositories                 | `updateParserVersion` rejects `lifecycle === "published"` client-side              |
+| Add query-key factory entries                                                                   | G3 - Parser-config query keys & hooks           | `parser-config.keys.ts` mirrors `parsing-history.keys.ts` shape                    |
+| Add TanStack Query list, detail, create, update, publish, delete hooks                          | G3 - Parser-config query keys & hooks           | One `use*` hook per operation, `uid`/`id` disabled-when-empty pattern              |
+| Invalidate relevant caches after mutations                                                      | G3 - Parser-config query keys & hooks           | `onSuccess` invalidates list and detail keys per call site                         |
+| Extend Firestore Rules for parser presets                                                       | G4 - Firestore rules extension                  | `match /parserPresets/{parserPresetId}` in `firestore.rules`                       |
+| Extend Firestore Rules for nested versions                                                      | G4 - Firestore rules extension                  | `match /parserPresets/{...}/versions/{...}` block with immutability                |
+| Extend Firestore Rules for nested example cases                                                 | G4 - Firestore rules extension                  | `match /parserPresets/{...}/versions/{...}/exampleCases/{...}` block               |
+| Deny guest access                                                                               | G4 - Firestore rules extension                  | `isSignedIn()` guard on every read/write                                           |
+| Deny cross-user access                                                                          | G4 - Firestore rules extension                  | `isOwner(userId)` for read/write; `userId == request.auth.uid` on create           |
+| Prevent ownership reassignment                                                                  | G4 - Firestore rules extension                  | `request.resource.data.userId == resource.data.userId` on update                   |
+| Prevent mutation of published versions where rules can enforce it                               | G4 - Firestore rules extension                  | `lifecycle == "published"` ⇒ `allow update, delete: if false`                      |
+| Add automated Firestore Rules tests against the emulator                                        | G5 - Automated Firestore rules tests            | `tests/rules/parser-presets.spec.ts` runs via `@firebase/rules-unit-testing`       |
+| Keep the existing H1 parser available as a built-in preset                                      | G6 - Built-in H1 preset & backward-compat       | `BUILT_IN_PARSERS["h1"]` constant; `/parsing/new` still defaults to it             |
+| Preserve existing `/parsing/new` journey                                                        | G6 - Built-in H1 preset & backward-compat       | Default route still uses `parseNumberMessage`, no H1 removal                       |
+| Document how built-in parsers differ from user-created presets                                  | G6 - Built-in H1 preset & backward-compat       | `README.md` updated with "Built-in vs user-created" section                        |
+| **Phase 9 Exit Criteria**: user can create, rename, list, open, and delete owned parser presets | G2 + G3 + G6 (data layer only — UI in Phase 11) | Repository + hooks + keys exist; manual hook call proves CRUD                      |
+| **Phase 9 Exit Criteria**: user can create editable draft parser versions                       | G2 + G3 (data layer only — UI in Phase 11)      | `createDraftParserVersion` returns `lifecycle: "draft"` document                   |
+| **Phase 9 Exit Criteria**: user can publish immutable versions                                  | G2 + G3 + G4 (data layer only — UI in Phase 11) | `publishParserVersion` writes a new version; rules block mutation                  |
+| **Phase 9 Exit Criteria**: user can save example cases                                          | G2 + G3 (data layer only — UI in Phase 11)      | `addExampleCase` writes nested sub-collection document                             |
+| **Phase 9 Exit Criteria**: guest and cross-user access are denied by automated Rules tests      | G4 + G5                                         | Spec assertions pass against the rules emulator                                    |
+| **Phase 9 Exit Criteria**: existing H1 parsing still works                                      | G6                                              | Existing parser-flow E2E still passes after G6 lands                               |
 
 ## Relevant Trusted Skills
 
-| Task group                              | Required skill                | Install if missing | Reason                                                            |
-| --------------------------------------- | ----------------------------- | ------------------ | ----------------------------------------------------------------- |
-| G1 - Parser-domain types & Zod schemas  | none                          | No                 | Pure types and Zod schemas; no UI or SDK boundary                 |
-| G2 - Parser-config repositories         | firebase-firestore-standard   | If missing         | Firestore SDK call patterns and `serverTimestamp` conventions     |
-| G3 - Parser-config query keys & hooks   | none                          | No                 | TanStack Query patterns; mirrors existing `parsing-history` hooks |
-| G4 - Firestore rules extension          | firestore-security-rules-auditor | If missing      | Audits rules for cross-user isolation, guest denial, immutability |
-| G5 - Automated Firestore rules tests    | firebase-firestore-standard   | If missing         | Rules-unit-testing harness against the Firestore Emulator         |
-| G6 - Built-in H1 preset & backward-compat | none                        | No                 | Static mapping from preset id → pure parser function              |
+| Task group                                | Required skill                   | Install if missing | Reason                                                            |
+| ----------------------------------------- | -------------------------------- | ------------------ | ----------------------------------------------------------------- |
+| G1 - Parser-domain types & Zod schemas    | none                             | No                 | Pure types and Zod schemas; no UI or SDK boundary                 |
+| G2 - Parser-config repositories           | firebase-firestore-standard      | If missing         | Firestore SDK call patterns and `serverTimestamp` conventions     |
+| G3 - Parser-config query keys & hooks     | none                             | No                 | TanStack Query patterns; mirrors existing `parsing-history` hooks |
+| G4 - Firestore rules extension            | firestore-security-rules-auditor | If missing         | Audits rules for cross-user isolation, guest denial, immutability |
+| G5 - Automated Firestore rules tests      | firebase-firestore-standard      | If missing         | Rules-unit-testing harness against the Firestore Emulator         |
+| G6 - Built-in H1 preset & backward-compat | none                             | No                 | Static mapping from preset id → pure parser function              |
 
 ## Current Repository State
 
@@ -463,7 +463,7 @@ If the user declines, mark G5 as **deferred** and document the manual-emulator v
 
 ### Purpose
 
-Keep the existing H1 parser reachable as a built-in preset so the current `/parsing/new` journey does not change for users in Phase 9. This group adds the *static mapping* from preset id → pure parser function, documents the difference between built-in and user-created presets, and adds a thin compatibility layer that future Phase 11 code can call. It does NOT add the user-facing Parser Builder UI — that is Phase 11.
+Keep the existing H1 parser reachable as a built-in preset so the current `/parsing/new` journey does not change for users in Phase 9. This group adds the _static mapping_ from preset id → pure parser function, documents the difference between built-in and user-created presets, and adds a thin compatibility layer that future Phase 11 code can call. It does NOT add the user-facing Parser Builder UI — that is Phase 11.
 
 ### Depends On
 
