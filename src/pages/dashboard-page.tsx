@@ -46,7 +46,7 @@ export function DashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle>History</CardTitle>
-            <CardDescription>Review past parsings once history sync is enabled.</CardDescription>
+            <CardDescription>Review your saved parsings.</CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground text-sm">
@@ -55,10 +55,8 @@ export function DashboardPage() {
             </p>
           </CardContent>
           <CardFooter>
-            <Button asChild variant="outline" disabled>
-              <Link to="/history" aria-disabled>
-                View History
-              </Link>
+            <Button asChild variant="outline">
+              <Link to="/history">View History</Link>
             </Button>
           </CardFooter>
         </Card>

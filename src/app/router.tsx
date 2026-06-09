@@ -8,6 +8,7 @@ import { LoginPage } from "@/pages/login-page";
 import { RegisterPage } from "@/pages/register-page";
 import { DashboardPage } from "@/pages/dashboard-page";
 import { NewParsingPage } from "@/pages/new-parsing-page";
+import { HistoryPage } from "@/pages/history-page";
 
 const historyPlaceholder = <div className="text-muted-foreground text-sm">Coming soon.</div>;
 
@@ -49,7 +50,7 @@ const router = createBrowserRouter([
       },
       {
         path: "/history",
-        element: historyPlaceholder,
+        element: <HistoryPage />,
       },
       {
         path: "/history/:parsingId",
