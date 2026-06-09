@@ -623,16 +623,38 @@ Group 2 will mount `useParserDraftStore` in `/parsing/new` with the deferred UI 
 
 Group 3 will add the Zustand store that persists the active parser tab across refreshes through `localStorage`.
 
+## Phase 4 Group 4 — IndexedDB draft adapter + storage barrel (completed)
+
+Group 4 closed the remaining plumbing gaps on the IndexedDB adapter layer and re-exported the parser-draft store from the feature barrel:
+
+- `src/lib/storage/indexed-db-storage.ts` — added `draftKey(uid)` single source of truth (rejects `null`/`undefined`/`""`), `PARSER_DRAFT_KEY` constant, `DraftRecord` type (`rawInput: string` + `lastResult: ParserResult | null`), and a typed `parserDraftAdapter: DraftAdapter<DraftRecord>` backed by a module-scope `idb-keyval` named store (`mnp-drafts` inside the `message-number-parser` database).
+- `src/lib/storage/index.ts` — new barrel re-exporting `PARSER_DRAFT_KEY`, `scopeIdbKey`, `draftKey`, `idbAdapter`, `parserDraftAdapter`, `localStorageAdapter`, and the `DraftAdapter` / `DraftRecord` types.
+- `src/features/parser/stores/index.ts` — re-exports `useParserDraftStore`, `createParserDraftStore`, `serialize`, `deserialize`, the `select*` selectors, and the `ParserDraft` / `ParserDraftStatus` / `ParserDraftStoreOptions` types.
+- `src/lib/storage/__TESTS__/indexed-db-storage.test.ts` — added 7 new `draftKey` tests (shape, matches `scopeIdbKey`, null/undefined/empty rejection, no-UID-collision, UID placement) + 1 `parserDraftAdapter` surface test. 14 tests pass + 4 real-IDB skipped (jsdom).
+
+**Group 4 alignment note:** the shipped adapter shape (`DraftAdapter<T>` interface + `idbAdapter` concrete impl + a `parserDraftAdapter` typed sibling) was preserved; Group 4 layered `draftKey()` and the named-store adapter on top, leaving the parser-draft store's existing wiring intact. The real-IDB round-trip continues to be covered by the `describe.skip` block pending a browser or `fake-indexeddb` environment.
+
 ## Exit Criteria
 
 - [x] QueryClient and Devtools are wired and tree-shaken from production.
 - [x] All TanStack Query keys live in one factory.
+- [x] IndexedDB storage adapter layer is complete (`draftKey`, `DraftRecord`, `parserDraftAdapter`, named-store, barrel). _(Group 4)_
 - [ ] UI preference survives refresh. _(Group 3)_
 - [x] Unsaved parser draft survives refresh. _(store writes to IndexedDB on every set)_
 - [x] Draft key is scoped to authenticated UID.
 - [ ] Local draft does not leak between accounts. _(Group 2 will assert this in Playwright)_
 - [x] Logout clears in-memory state and TanStack Query cache.
 - [x] Logout does not silently delete IndexedDB draft.
+
+### Phase 4 Verification (Group 4)
+
+- `npm run format`: passed
+- `npm run lint`: passed
+- `npm run typecheck`: passed
+- `npm run test`: passed (82 tests + 5 skipped; 7 new `draftKey` tests on top of the 74 in `ed15ca2`)
+- `npm run build`: passed (production bundle: 656.48 kB JS / 204.43 kB gzipped; CSS 139.98 kB / 28.04 kB gzipped)
+- manual browser verification: blocked in this automated environment (no dev server / browser available)
+- landed in commit (pending — this resume)
 
 ### Phase 4 Verification (Group 1)
 

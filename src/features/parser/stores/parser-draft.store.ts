@@ -12,7 +12,7 @@ export type ParserDraft = {
 
 export type ParserDraftStatus = "idle" | "hydrating" | "ready" | "cleared";
 
-type ParserDraftState = {
+export type ParserDraftState = {
   uid: string | null;
   status: ParserDraftStatus;
   draft: ParserDraft;
@@ -133,3 +133,9 @@ export const selectRawInput = (s: ParserDraftState): string => s.draft.rawInput;
 export const selectResult = (s: ParserDraftState): ParserResult | null => s.draft.result;
 export const selectStatus = (s: ParserDraftState): ParserDraftStatus => s.status;
 export const selectUid = (s: ParserDraftState): string | null => s.uid;
+
+export const selectDraftIsReady = (s: ParserDraftState): boolean =>
+  s.uid !== null && s.status === "ready";
+export const selectDraftHasContent = (s: ParserDraftState): boolean =>
+  s.draft.rawInput.trim().length > 0 || s.draft.result !== null;
+export const selectDraftStatus = (s: ParserDraftState): ParserDraftStatus => s.status;

@@ -2,7 +2,13 @@ import { describe, it, expect, beforeEach } from "vitest";
 
 import { clear } from "idb-keyval";
 
-import { scopeIdbKey, idbAdapter, type DraftAdapter } from "../indexed-db-storage";
+import {
+  scopeIdbKey,
+  draftKey,
+  parserDraftAdapter,
+  idbAdapter,
+  type DraftAdapter,
+} from "../indexed-db-storage";
 
 // ── fake adapter factory ────────────────────────────────────────────────
 
@@ -38,6 +44,57 @@ describe("scopeIdbKey", () => {
   it("produces different keys for different uids", () => {
     expect(scopeIdbKey("parser-draft", "a")).not.toBe(scopeIdbKey("parser-draft", "b"));
   });
+});
+
+// ── draftKey ─────────────────────────────────────────────────────────────
+
+describe("draftKey", () => {
+  it("returns the parser-draft idb key for a valid uid", () => {
+    expect(draftKey("user-1")).toBe("message-number-parser:user-1:parser-draft");
+  });
+
+  it("matches the shape produced by scopeIdbKey", () => {
+    expect(draftKey("user-1")).toBe(scopeIdbKey("parser-draft", "user-1"));
+  });
+
+  it("rejects null", () => {
+    expect(() => draftKey(null as unknown as string)).toThrow();
+  });
+
+  it("rejects undefined", () => {
+    expect(() => draftKey(undefined as unknown as string)).toThrow();
+  });
+
+  it("rejects empty string", () => {
+    expect(() => draftKey("")).toThrow();
+  });
+
+  it("produces different keys for different uids (no collision)", () => {
+    expect(draftKey("uid-a")).not.toBe(draftKey("uid-b"));
+  });
+
+  it("places the uid in the dedicated middle slot of the key", () => {
+    // Sanity: the uid is the segment immediately after the DB_NAME
+    // (`message-number-parser`) and immediately before the named slot
+    // (`parser-draft`). This is what makes UID scoping non-negotiable.
+    const key = draftKey("u-1");
+    expect(key).toBe("message-number-parser:u-1:parser-draft");
+  });
+});
+
+// ── parserDraftAdapter (typed convenience over named idb-keyval store) ────
+
+describe("parserDraftAdapter", () => {
+  it("exposes a DraftAdapter-shaped surface", () => {
+    expect(typeof parserDraftAdapter.get).toBe("function");
+    expect(typeof parserDraftAdapter.set).toBe("function");
+    expect(typeof parserDraftAdapter.delete).toBe("function");
+    expect(typeof parserDraftAdapter.clearForUser).toBe("function");
+  });
+
+  // NOTE: parserDraftAdapter uses real idb-keyval (named store).
+  // The real IndexedDB operations must run in a real browser (Playwright E2E).
+  // The fake-adapter tests above cover the generic interface.
 });
 
 // ── idbAdapter integration (real idb-keyval) ─────────────────────────────
