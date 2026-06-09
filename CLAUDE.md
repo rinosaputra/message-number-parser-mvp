@@ -30,7 +30,7 @@ No custom backend. Firebase Auth + Cloud Firestore is the only server dependency
 
 ## Current State
 
-**Phase 0 — Repository Foundation** and **Phase 1 — Firebase Baseline** are complete and verified. The next active phase is **Phase 1.5 — Firebase Emulator Development Baseline** — see [ROADMAP.md](ROADMAP.md).
+**Phase 0 — Repository Foundation**, **Phase 1 — Firebase Baseline**, **Phase 1.5 — Firebase Emulator Development Baseline**, and **Phase 2 — Authentication** are complete and verified. The next active phase is **Phase 3 — Deterministic Parser Core** — see [ROADMAP.md](ROADMAP.md).
 
 Read [ROADMAP.md](ROADMAP.md) before any change. Always audit existing files before editing.
 

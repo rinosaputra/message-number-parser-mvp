@@ -197,4 +197,75 @@ http://127.0.0.1:4000
 
 ## Status
 
-Active phase: **Phase 1.5 — Firebase Emulator Development Baseline** (see [`ROADMAP.md`](ROADMAP.md)).
+Active phase: **Phase 3 — Deterministic Parser Core** (see [`ROADMAP.md`](ROADMAP.md)).
+
+## Phase 2 Routes
+
+Phase 2 wires email-and-password authentication and route protection. Routes available in the app:
+
+```text
+/                  -> /dashboard if authed, /login otherwise
+/login             public-only
+/register          public-only
+/dashboard         protected
+/parsing/new       protected (placeholder for Phase 5)
+/history           protected (placeholder for Phase 6)
+/history/:id       protected (placeholder for Phase 6)
+```
+
+The auth flow:
+
+```text
+onAuthStateChanged  -> AuthProvider  -> useAuth() { user, isLoading, isAuthenticated }
+```
+
+- One app-level `AuthProvider` subscribes to `onAuthStateChanged`. Pages, guards, and forms read auth state through `useAuth()`.
+- `ProtectedRoute` redirects guests to `/login`.
+- `PublicOnlyRoute` redirects signed-in users from `/login` and `/register` to `/dashboard`.
+- `Remember me` toggles `browserLocalPersistence` (checked) vs `browserSessionPersistence` (unchecked). `setPersistence` runs before `signInWithEmailAndPassword`.
+- Logout calls `auth.signOut()`, clears the TanStack Query cache, and navigates to `/login`. No auth token is persisted manually.
+
+## Phase 2 Auth Emulator Verification
+
+The Phase 2 exit criteria require verifying register/login/logout/redirects/persistence against the Firebase Auth Emulator.
+
+1. Copy the emulator env template:
+
+   ```bash
+   cp .env.emulator.example .env.local
+   ```
+
+   This sets `VITE_USE_FIREBASE_EMULATORS=true` and demo project credentials.
+
+2. Start the Auth + Firestore emulators:
+
+   ```bash
+   npm run firebase:emulators
+   ```
+
+3. In another terminal, start the Vite app:
+
+   ```bash
+   npm run dev
+   ```
+
+4. Open `http://localhost:5173` and exercise the journey:
+
+   ```text
+   / -> redirected to /login
+   /register -> register with a new email
+   /dashboard -> see the email, click "Sign out"
+   / -> redirected to /login
+   /login -> log back in
+   ```
+
+5. Open the Auth Emulator UI at `http://127.0.0.1:4000/auth` to confirm every register/login/logout shows up only in the Auth Emulator (never in production Firebase).
+
+6. Test the persistence modes:
+
+   ```text
+   Sign in with "Remember me" checked -> close the tab, reopen -> still signed in (localPersistence)
+   Sign in with "Remember me" unchecked -> close the tab, reopen -> signed out (sessionPersistence)
+   ```
+
+7. Confirm production Firebase is not touched: with emulators running, every auth call goes to `127.0.0.1:9099`. The emulator guard in `src/lib/firebase/firebase.ts` only connects when `VITE_USE_FIREBASE_EMULATORS=true` and `import.meta.env.DEV` is true.
