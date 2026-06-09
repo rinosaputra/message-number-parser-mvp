@@ -182,6 +182,10 @@ Provide a safe local Firebase development environment using Firebase Authenticat
 - [x] Add `firebase:emulators` script.
 - [x] Add `firebase:emulators:seeded` script.
 - [x] Add `firebase:emulators:export` script.
+- [x] Add unified `dev` script (emulators + Vite + browser launch).
+- [x] Add `dev:web` script (Vite only, for real Firebase testing).
+- [x] Add `dev:seeded` script (seeded emulators + Vite + browser launch).
+- [x] Add `dev:stack` script (emulators + Vite, no browser).
 - [x] Ignore Firebase debug logs.
 - [x] Ignore `.firebase-emulator-data/`.
 - [x] Document local setup in `README.md`.
@@ -202,6 +206,8 @@ Provide a safe local Firebase development environment using Firebase Authenticat
 - [x] Vite app connects to emulators only when `VITE_USE_FIREBASE_EMULATORS=true`.
 - [x] Production build does not connect to emulators.
 - [x] Local Firebase development does not touch production resources.
+- [x] `npm run dev` unified script handles emulator startup + Vite dev + browser launch.
+- [x] `npm run dev:web` starts Vite dev without starting emulators (for real Firebase testing).
 
 ### Phase 1.5 Verification
 
@@ -211,6 +217,7 @@ Provide a safe local Firebase development environment using Firebase Authenticat
 - `npm run test`: passed
 - `npm run build`: passed
 - `npm run firebase:emulators`: passed
+- `npm run dev:web` (real Firebase, no emulator): started successfully on `http://localhost:5173`
 - manual Auth Emulator verification: passed
 - manual Firestore Emulator verification: passed
 - manual Emulator UI verification: passed

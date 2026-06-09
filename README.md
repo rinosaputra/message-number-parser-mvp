@@ -29,20 +29,26 @@ There is no custom backend. Firebase Authentication and Cloud Firestore are the 
 
 ## Setup
 
+Install dependencies:
+
 ```bash
 npm install
-cp .env.example .env.local
-# fill in the VITE_FIREBASE_* values from your Firebase project
-npm run dev
 ```
 
-See [Firebase Setup](#firebase-setup) below for the full walk-through.
+Then choose a development mode:
+
+- **Local emulator mode (recommended for most development):** see [Firebase Emulator Development](#firebase-emulator-development). One command runs both Vite and the emulators.
+- **Production Firebase mode:** copy `.env.example` to `.env.local`, fill in your Firebase project values, then start Vite with `npm run dev:web` (you must also update `npm run dev` to skip the emulators, or simply use the manual flow described in [Firebase Emulator Development](#firebase-emulator-development)).
+
+See [Firebase Setup](#firebase-setup) below for the production-mode walk-through.
 
 ## Scripts
 
 | Command                             | What it does                                                    |
 | ----------------------------------- | --------------------------------------------------------------- |
-| `npm run dev`                       | Start the Vite dev server                                       |
+| `npm run dev`                       | Start Firebase Emulator Suite and Vite together                 |
+| `npm run dev:web`                   | Start the Vite dev server only (emulator must already run)      |
+| `npm run dev:seeded`                | Start emulators (with persisted data) and Vite together         |
 | `npm run build`                     | Type-check (`tsc -b`) and produce a production build in `dist/` |
 | `npm run preview`                   | Preview the production build locally                            |
 | `npm run lint`                      | Run ESLint                                                      |
@@ -137,65 +143,81 @@ The app validates required env vars before Firebase initialization and surfaces 
 
 ## Firebase Emulator Development
 
-Local Firebase development uses:
-
-```text
-Authentication Emulator: http://127.0.0.1:9099
-Cloud Firestore Emulator: http://127.0.0.1:8080
-Emulator Suite UI: http://127.0.0.1:4000
-Demo Project ID: demo-message-number-parser-mvp
-```
-
-### Prerequisites
-
-- Node.js
-- npm
-- Java 21 or newer
-
-### Create Local Emulator Environment
-
-Copy `.env.emulator.example` to `.env.local`:
-
-```bash
-cp .env.emulator.example .env.local
-```
-
-### Start Firebase Emulators
-
-```bash
-npm run firebase:emulators
-```
-
-### Start Vite App
-
-Use another terminal:
+Local development runs the Firebase Emulator Suite and Vite together through `concurrently`. The recommended command is:
 
 ```bash
 npm run dev
 ```
 
-### Persist Optional Local Emulator Data
+This starts the Auth + Firestore emulators and the Vite dev server in a single terminal. Stop everything with `Ctrl+C`.
 
-```bash
-npm run firebase:emulators:seeded
+### Prerequisites
+
+- Node.js
+- npm
+- Java 21 or newer (required by the Firestore Emulator)
+
+### Initial Setup
+
+Create the local emulator env file from the committed template:
+
+```powershell
+Copy-Item .env.emulator.example .env.emulator
 ```
 
-### Export Emulator Data Manually
+(`.env.emulator` is gitignored.)
+
+### Start Development
 
 ```bash
-npm run firebase:emulators:export
+npm run dev
 ```
 
-### Open Emulator Suite UI
+This launches:
 
 ```text
-http://127.0.0.1:4000
+Firebase Auth Emulator       http://127.0.0.1:9099
+Cloud Firestore Emulator     http://127.0.0.1:8080
+Firebase Emulator Suite UI   http://127.0.0.1:4000
+Vite Web App                 http://127.0.0.1:5173
+```
+
+`vite --mode emulator` reads `.env.emulator` (in addition to `.env.local`). When `VITE_USE_FIREBASE_EMULATORS=true` is set, the app connects to the local emulators automatically.
+
+### Persisted Local Emulator Dataset
+
+To keep local Auth users and Firestore documents across sessions:
+
+```bash
+npm run dev:seeded
+```
+
+This imports `.firebase-emulator-data/` on start and exports on clean exit.
+
+To initialize a fresh data folder, run `npm run firebase:emulators` once, exercise the flows, then `npm run firebase:emulators:export`.
+
+### Run Vite Only (emulator already running)
+
+```bash
+npm run dev:web
+```
+
+Use this only when the Firebase Emulator Suite is already running separately (for example during Playwright E2E).
+
+### Emulator Addresses
+
+```text
+Auth Emulator       127.0.0.1:9099
+Firestore Emulator  127.0.0.1:8080
+Emulator UI         127.0.0.1:4000
+Demo Project ID     demo-message-number-parser-mvp
 ```
 
 ### Safety Notes
 
-- The local project ID uses the `demo-` prefix.
-- Emulator development must not access production Firebase.
+- Local development uses the demo project ID `demo-message-number-parser-mvp`. Production credentials must never be used in emulator mode.
+- `VITE_USE_FIREBASE_EMULATORS=true` is for local development only. Production builds must keep it `false`.
+- Never commit `.env.emulator`.
 - Never commit `.env.local`.
 - Never commit `.firebase-emulator-data/`.
 - Keep Firestore rules restrictive.
@@ -234,27 +256,25 @@ onAuthStateChanged  -> AuthProvider  -> useAuth() { user, isLoading, isAuthentic
 
 The Phase 2 exit criteria require verifying register/login/logout/redirects/persistence against the Firebase Auth Emulator.
 
-1. Copy the emulator env template:
+1. Create the emulator env file:
 
-   ```bash
-   cp .env.emulator.example .env.local
+   ```powershell
+   Copy-Item .env.emulator.example .env.emulator
    ```
 
    This sets `VITE_USE_FIREBASE_EMULATORS=true` and demo project credentials.
 
-2. Start the Auth + Firestore emulators:
-
-   ```bash
-   npm run firebase:emulators
-   ```
-
-3. In another terminal, start the Vite app:
+2. Run the unified dev command:
 
    ```bash
    npm run dev
    ```
 
-4. Open `http://localhost:5173` and exercise the journey:
+   This starts the emulators and Vite in one terminal.
+
+3. Alternatively, start emulators manually in one terminal (`npm run firebase:emulators`) then the Vite app in another (`npm run dev:web`).
+
+4. Open `http://127.0.0.1:5173` and exercise the journey:
 
    ```text
    / -> redirected to /login

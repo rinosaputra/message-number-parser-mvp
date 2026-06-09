@@ -16,7 +16,7 @@ Example:
 
 ## Workflow
 
-1. Start Vite dev server (`npm run dev`) and confirm it runs at `http://127.0.0.1:5173`.
+1. Start Vite dev server with emulators using `npm run dev` (unified script) and confirm it runs at `http://127.0.0.1:5173`. For production-mode UI without emulators use `npm run dev:web` after editing `.env.local` to set `VITE_USE_FIREBASE_EMULATORS=false`.
 2. Use Playwright CLI to navigate to the target page:
    ```bash
    npx playwright-cli goto <url>

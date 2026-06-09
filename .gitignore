@@ -15,6 +15,7 @@ dist-ssr
 # Local env files (explicit, in addition to *.local)
 .env
 .env.local
+.env.emulator
 .env.*.local
 
 # Test + coverage
