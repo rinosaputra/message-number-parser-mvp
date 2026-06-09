@@ -1,5 +1,6 @@
-import { type Firestore, getFirestore } from "firebase/firestore";
+import type { Firestore } from "firebase/firestore";
 
-import { firebaseApp } from "@/lib/firebase/firebase";
+import { firestoreDatabase } from "@/lib/firebase/firebase";
 
-export const db: Firestore = getFirestore(firebaseApp);
+export { firestoreDatabase as db };
+export type { Firestore };

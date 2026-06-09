@@ -12,7 +12,10 @@
     "test:watch": "vitest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "firebase:emulators": "firebase emulators:start --project demo-message-number-parser-mvp --only auth,firestore",
+    "firebase:emulators:seeded": "firebase emulators:start --project demo-message-number-parser-mvp --only auth,firestore --import=.firebase-emulator-data --export-on-exit=.firebase-emulator-data",
+    "firebase:emulators:export": "firebase emulators:export .firebase-emulator-data --project demo-message-number-parser-mvp"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
@@ -47,6 +50,7 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
+    "firebase-tools": "^15.19.1",
     "globals": "^17.6.0",
     "jsdom": "^29.1.1",
     "postcss": "^8.5.15",

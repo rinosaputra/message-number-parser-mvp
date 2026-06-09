@@ -562,6 +562,55 @@ Do not push, merge, rebase, or cherry-pick automatically unless explicitly reque
 
 ---
 
+## Firebase Emulator Development Rules
+
+Use Firebase Local Emulator Suite for local development.
+
+Approved local emulators:
+
+```text
+Authentication Emulator
+Cloud Firestore Emulator
+Emulator Suite UI
+```
+
+Demo project ID: `demo-message-number-parser-mvp`
+
+Ports:
+
+```text
+Auth: 127.0.0.1:9099
+Firestore: 127.0.0.1:8080
+UI: 127.0.0.1:4000
+```
+
+Rules:
+
+- Use `VITE_USE_FIREBASE_EMULATORS=true` only for local development.
+- Connect emulators before Firebase Auth or Firestore is used.
+- Keep emulator connection idempotent under Vite HMR.
+- Never enable emulator connections in production builds.
+- Never use production Firebase project ID as the default emulator project.
+- Keep `firestore.rules` restrictive. Do not use `allow read, write: if true`.
+- Do not commit `.env.local`.
+- Do not commit `.firebase-emulator-data/`.
+- Do not invent production credentials.
+- Use local `firebase-tools` through npm scripts.
+- Require Java 21 or newer for new local setups.
+- Stop only verified emulator process PIDs created by the active task.
+- Never run `taskkill /f /im node.exe`.
+
+Verification checklist:
+
+- Confirm Auth Emulator starts.
+- Confirm Firestore Emulator starts.
+- Confirm Emulator Suite UI opens.
+- Confirm app login/register goes to Auth Emulator.
+- Confirm Firestore parsingRecords writes go to Firestore Emulator.
+- Confirm production Firebase is not accessed during emulator development.
+
+---
+
 ## Node.js Process Cleanup
 
 Never run:

@@ -30,7 +30,7 @@ No custom backend. Firebase Auth + Cloud Firestore is the only server dependency
 
 ## Current State
 
-**Phase 0 — Repository Foundation** is complete and verified. Approved stack is installed, source layout and config are in place, and all five exit-criteria scripts (`format:check`, `lint`, `typecheck`, `test`, `build`) pass. **Phase 1 — Firebase Baseline** is the next active phase — see [ROADMAP.md](ROADMAP.md).
+**Phase 0 — Repository Foundation** and **Phase 1 — Firebase Baseline** are complete and verified. The next active phase is **Phase 1.5 — Firebase Emulator Development Baseline** — see [ROADMAP.md](ROADMAP.md).
 
 Read [ROADMAP.md](ROADMAP.md) before any change. Always audit existing files before editing.
 
@@ -115,6 +115,8 @@ Required parser-result tabs: `Table`, `Raw Groups`, `JSON`, `Trace`. Required pa
 Required (in `.env.local`, never commit; template `.env.example`):
 
 ```env
+VITE_USE_FIREBASE_EMULATORS=false
+
 VITE_FIREBASE_API_KEY=
 VITE_FIREBASE_AUTH_DOMAIN=
 VITE_FIREBASE_PROJECT_ID=
@@ -124,6 +126,38 @@ VITE_FIREBASE_APP_ID=
 ```
 
 Validate env vars before Firebase init; surface developer-friendly errors. Never log env values.
+
+### Firebase Emulator Development
+
+Local development uses the Firebase Local Emulator Suite:
+
+```text
+Auth Emulator: 127.0.0.1:9099
+Firestore Emulator: 127.0.0.1:8080
+Emulator UI: 127.0.0.1:4000
+Project ID: demo-message-number-parser-mvp
+```
+
+Start:
+
+```bash
+npm run firebase:emulators
+```
+
+Optional persisted local dataset:
+
+```bash
+npm run firebase:emulators:seeded
+```
+
+Rules:
+
+- Set `VITE_USE_FIREBASE_EMULATORS=true` in local development only.
+- Do not enable emulators in production.
+- Keep Firestore rules restrictive.
+- Never write production credentials into `.env.example`.
+- Do not commit `.env.local` or `.firebase-emulator-data/`.
+- Use Java 21 or newer for new local setups.
 
 ---
 
@@ -135,12 +169,15 @@ The standard scripts below are targets defined in `AGENTS.md`. As of this writin
 npm run dev            # vite dev server
 npm run build          # tsc -b && vite build
 npm run lint           # eslint .
-npm run typecheck      # tsc -b --pretty false      [not yet installed]
-npm run test           # vitest run                  [not yet installed]
-npm run test:watch     # vitest                      [not yet installed]
-npm run test -- <path> # run a single test file      [not yet installed]
-npm run format         # prettier --write .          [not yet installed]
-npm run format:check   # prettier --check .          [not yet installed]
+npm run typecheck      # tsc -b --pretty false
+npm run test           # vitest run
+npm run test:watch     # vitest
+npm run test -- <path> # run a single test file
+npm run format         # prettier --write .
+npm run format:check   # prettier --check .
+npm run firebase:emulators      # start Auth + Firestore emulators
+npm run firebase:emulators:seeded # start with data persistence
+npm run firebase:emulators:export # export emulator data manually
 ```
 
 Single-test example (once Vitest is installed): `npm run test -- src/features/parser/lib/__TESTS__/parse-number-message.test.ts`.

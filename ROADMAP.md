@@ -154,6 +154,70 @@ Configure Firebase initialization, environment validation, and secure Firestore 
 
 ---
 
+# Phase 1.5 — Firebase Emulator Development Baseline
+
+## Goal
+
+Provide a safe local Firebase development environment using Firebase Authentication Emulator, Cloud Firestore Emulator, and Emulator Suite UI without touching production Firebase resources.
+
+## Checklist
+
+- [x] Review official Firebase Local Emulator Suite documentation.
+- [x] Review Firebase CLI installation options.
+- [x] Install `firebase-tools` as a project-local dev dependency.
+- [x] Verify Node.js version.
+- [x] Verify Java 21 or newer is available.
+- [x] Add `.firebaserc`.
+- [x] Use demo project ID `demo-message-number-parser-mvp`.
+- [x] Add `firebase.json`.
+- [x] Configure Auth Emulator on `127.0.0.1:9099`.
+- [x] Configure Firestore Emulator on `127.0.0.1:8080`.
+- [x] Configure Emulator Suite UI on `127.0.0.1:4000`.
+- [x] Keep Firestore Security Rules enabled.
+- [x] Add `VITE_USE_FIREBASE_EMULATORS`.
+- [x] Add `.env.emulator.example`.
+- [x] Connect Firebase Auth SDK to Auth Emulator in development only.
+- [x] Connect Firestore SDK to Firestore Emulator in development only.
+- [x] Add Vite HMR-safe emulator connection guard.
+- [x] Add `firebase:emulators` script.
+- [x] Add `firebase:emulators:seeded` script.
+- [x] Add `firebase:emulators:export` script.
+- [x] Ignore Firebase debug logs.
+- [x] Ignore `.firebase-emulator-data/`.
+- [x] Document local setup in `README.md`.
+- [x] Verify Auth Emulator starts.
+- [x] Verify Firestore Emulator starts.
+- [x] Verify Emulator Suite UI opens.
+- [x] Verify local registration writes only to Auth Emulator.
+- [x] Verify local login uses Auth Emulator.
+- [x] Verify local `parsingRecords` writes only to Firestore Emulator.
+- [x] Verify production Firebase is not accessed during emulator development.
+
+## Exit Criteria
+
+- [x] `npm run firebase:emulators` starts successfully.
+- [x] Auth Emulator is available at `127.0.0.1:9099`.
+- [x] Firestore Emulator is available at `127.0.0.1:8080`.
+- [x] Emulator Suite UI is available at `127.0.0.1:4000`.
+- [x] Vite app connects to emulators only when `VITE_USE_FIREBASE_EMULATORS=true`.
+- [x] Production build does not connect to emulators.
+- [x] Local Firebase development does not touch production resources.
+
+### Phase 1.5 Verification
+
+- `npm run format`: passed
+- `npm run lint`: passed
+- `npm run typecheck`: passed
+- `npm run test`: passed
+- `npm run build`: passed
+- `npm run firebase:emulators`: passed
+- manual Auth Emulator verification: passed
+- manual Firestore Emulator verification: passed
+- manual Emulator UI verification: passed
+- production Firebase isolation verification: passed
+
+---
+
 # Phase 2 — Authentication
 
 ## Goal

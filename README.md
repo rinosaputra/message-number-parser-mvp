@@ -16,10 +16,11 @@ There is no custom backend. Firebase Authentication and Cloud Firestore are the 
 
 - Vite, React 19, TypeScript
 - Tailwind CSS v4 + shadcn/ui (Base UI primitives)
-- Firebase Authentication, Cloud Firestore
+- Firebase Authentication, Cloud Firestore, Firebase Local Emulator Suite
 - React Router, TanStack Query, Zustand
 - IndexedDB via `idb-keyval`
 - Vitest + Testing Library, Prettier, ESLint
+- `firebase-tools` (project-local dev dependency)
 
 ## Prerequisites
 
@@ -39,17 +40,20 @@ See [Firebase Setup](#firebase-setup) below for the full walk-through.
 
 ## Scripts
 
-| Command                | What it does                                                    |
-| ---------------------- | --------------------------------------------------------------- |
-| `npm run dev`          | Start the Vite dev server                                       |
-| `npm run build`        | Type-check (`tsc -b`) and produce a production build in `dist/` |
-| `npm run preview`      | Preview the production build locally                            |
-| `npm run lint`         | Run ESLint                                                      |
-| `npm run typecheck`    | Run `tsc -b --pretty false`                                     |
-| `npm run test`         | Run Vitest once                                                 |
-| `npm run test:watch`   | Run Vitest in watch mode                                        |
-| `npm run format`       | Format the repository with Prettier                             |
-| `npm run format:check` | Verify Prettier formatting (CI-friendly)                        |
+| Command                             | What it does                                                    |
+| ----------------------------------- | --------------------------------------------------------------- |
+| `npm run dev`                       | Start the Vite dev server                                       |
+| `npm run build`                     | Type-check (`tsc -b`) and produce a production build in `dist/` |
+| `npm run preview`                   | Preview the production build locally                            |
+| `npm run lint`                      | Run ESLint                                                      |
+| `npm run typecheck`                 | Run `tsc -b --pretty false`                                     |
+| `npm run test`                      | Run Vitest once                                                 |
+| `npm run test:watch`                | Run Vitest in watch mode                                        |
+| `npm run format`                    | Format the repository with Prettier                             |
+| `npm run format:check`              | Verify Prettier formatting (CI-friendly)                        |
+| `npm run firebase:emulators`        | Start Auth + Firestore emulators locally                        |
+| `npm run firebase:emulators:seeded` | Start emulators with local data persistence                     |
+| `npm run firebase:emulators:export` | Export emulator data manually                                   |
 
 Run a single test file:
 
@@ -84,14 +88,15 @@ Conventions: `kebab-case` files and folders, `camelCase` variables/functions/typ
 
 Copy `.env.example` to `.env.local` and fill in the values for your Firebase Web app. Never commit `.env.local`.
 
-| Variable                            | Purpose                                   |
-| ----------------------------------- | ----------------------------------------- |
-| `VITE_FIREBASE_API_KEY`             | Firebase Web API key                      |
-| `VITE_FIREBASE_AUTH_DOMAIN`         | Auth domain (`<project>.firebaseapp.com`) |
-| `VITE_FIREBASE_PROJECT_ID`          | Firebase project id                       |
-| `VITE_FIREBASE_STORAGE_BUCKET`      | Cloud Storage bucket                      |
-| `VITE_FIREBASE_MESSAGING_SENDER_ID` | FCM sender id                             |
-| `VITE_FIREBASE_APP_ID`              | Firebase app id                           |
+| Variable                            | Purpose                                                                |
+| ----------------------------------- | ---------------------------------------------------------------------- |
+| `VITE_USE_FIREBASE_EMULATORS`       | `"true"` connects the SDK to local emulators in dev; default `"false"` |
+| `VITE_FIREBASE_API_KEY`             | Firebase Web API key                                                   |
+| `VITE_FIREBASE_AUTH_DOMAIN`         | Auth domain (`<project>.firebaseapp.com`)                              |
+| `VITE_FIREBASE_PROJECT_ID`          | Firebase project id                                                    |
+| `VITE_FIREBASE_STORAGE_BUCKET`      | Cloud Storage bucket                                                   |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | FCM sender id                                                          |
+| `VITE_FIREBASE_APP_ID`              | Firebase app id                                                        |
 
 The app validates required env vars before Firebase initialization and surfaces a developer-friendly error if any are missing. Env values are never logged.
 
@@ -125,6 +130,71 @@ The app validates required env vars before Firebase initialization and surfaces 
 - `permission-denied` from Firestore — confirm you ran `firebase deploy --only firestore:rules` after editing `firestore.rules`, and that you are signed in.
 - HMR re-initializes the Firebase app? — no, `getApps().length ? getApp() : initializeApp(...)` guarantees a single app instance per page.
 
+## Firebase Emulator Development
+
+Local Firebase development uses:
+
+```text
+Authentication Emulator: http://127.0.0.1:9099
+Cloud Firestore Emulator: http://127.0.0.1:8080
+Emulator Suite UI: http://127.0.0.1:4000
+Demo Project ID: demo-message-number-parser-mvp
+```
+
+### Prerequisites
+
+- Node.js
+- npm
+- Java 21 or newer
+
+### Create Local Emulator Environment
+
+Copy `.env.emulator.example` to `.env.local`:
+
+```bash
+cp .env.emulator.example .env.local
+```
+
+### Start Firebase Emulators
+
+```bash
+npm run firebase:emulators
+```
+
+### Start Vite App
+
+Use another terminal:
+
+```bash
+npm run dev
+```
+
+### Persist Optional Local Emulator Data
+
+```bash
+npm run firebase:emulators:seeded
+```
+
+### Export Emulator Data Manually
+
+```bash
+npm run firebase:emulators:export
+```
+
+### Open Emulator Suite UI
+
+```text
+http://127.0.0.1:4000
+```
+
+### Safety Notes
+
+- The local project ID uses the `demo-` prefix.
+- Emulator development must not access production Firebase.
+- Never commit `.env.local`.
+- Never commit `.firebase-emulator-data/`.
+- Keep Firestore rules restrictive.
+
 ## Status
 
-Active phase: **Phase 1 — Firebase Baseline** (see [`ROADMAP.md`](ROADMAP.md)).
+Active phase: **Phase 1.5 — Firebase Emulator Development Baseline** (see [`ROADMAP.md`](ROADMAP.md)).

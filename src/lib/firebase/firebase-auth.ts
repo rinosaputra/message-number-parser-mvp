@@ -1,5 +1,6 @@
-import { type Auth, getAuth } from "firebase/auth";
+import type { Auth } from "firebase/auth";
 
-import { firebaseApp } from "@/lib/firebase/firebase";
+import { firebaseAuth } from "@/lib/firebase/firebase";
 
-export const auth: Auth = getAuth(firebaseApp);
+export { firebaseAuth as auth };
+export type { Auth };
