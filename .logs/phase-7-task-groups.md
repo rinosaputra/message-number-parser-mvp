@@ -6,23 +6,23 @@ Make the MVP easy to present to clients. Polish the dashboard layout, add trust 
 
 ## Source Checklist Traceability
 
-| ROADMAP.md requirement                        | Task group               | Verification                                                                                            |
-| --------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| Create dashboard page                         | Group 1 (already exists) | `src/pages/dashboard-page.tsx` exists with card grid layout.                                            |
-| Add navigation header                         | Group 1 (already exists) | `AppHeader` in `src/components/layouts/app-header.tsx`.                                                 |
-| Add Create New Parsing                        | Group 1 (already exists) | Dashboard card links to `/parsing/new`.                                                                 |
-| Add View History                              | Group 1 (already exists) | Dashboard card links to `/history`.                                                                     |
-| Show current user email                       | Group 1 (already exists) | Dashboard header shows `user.email`.                                                                    |
-| Add logout button                             | Group 1 (already exists) | AppHeader dropdown has Sign out item wired to `useLogout()`.                                            |
-| Add polished empty states                     | Group 2                  | `EmptyState` shared component created and used across pages.                                            |
-| Add polished loading states                   | Group 2                  | `LoadingState` shared component enhanced; used across pages.                                            |
-| Add polished error states                     | Group 2                  | `ErrorState` shared component created and used across pages.                                            |
-| Add consistent responsive spacing             | Group 3                  | Global `max-w-7xl` container + `px-4 sm:px-6 lg:px-8` applied consistently; dashboard layout tightened. |
-| Add badges — Runs Locally                     | Group 4                  | Badge component styled; renders on dashboard and detail page.                                           |
-| Add badges — Saved Securely                   | Group 4                  | Badge component reused with different icon/text.                                                        |
-| Add badges — No Manual Data Entry             | Group 4                  | Badge component reused with different icon/text.                                                        |
-| Update README screenshots section placeholder | Group 5                  | README.md gains a `## Screenshots` section with placeholder placeholders and instructions.              |
-| Perform manual browser verification           | Group 5                  | Checklist item — user-side verification only.                                                           |
+| ROADMAP.md requirement                        | Task group               | Verification                                                                                                                                        |
+| --------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create dashboard page                         | Group 1 (already exists) | `src/pages/dashboard-page.tsx` exists with card grid layout.                                                                                        |
+| Add navigation header                         | Group 1 (already exists) | `AppHeader` in `src/components/layouts/app-header.tsx`.                                                                                             |
+| Add Create New Parsing                        | Group 1 (already exists) | Dashboard card links to `/parsing/new`.                                                                                                             |
+| Add View History                              | Group 1 (already exists) | Dashboard card links to `/history`.                                                                                                                 |
+| Show current user email                       | Group 1 (already exists) | Dashboard header shows `user.email`.                                                                                                                |
+| Add logout button                             | Group 1 (already exists) | AppHeader dropdown has Sign out item wired to `useLogout()`.                                                                                        |
+| Add polished empty states                     | Group 2                  | `EmptyState` shared component created and used across pages.                                                                                        |
+| Add polished loading states                   | Group 2                  | `LoadingState` shared component enhanced; used across pages.                                                                                        |
+| Add polished error states                     | Group 2                  | `ErrorState` shared component created and used across pages.                                                                                        |
+| Add consistent responsive spacing             | Group 3                  | Global `max-w-7xl` container + `px-4 sm:px-6 lg:px-8` applied consistently; all protected pages use `flex flex-col gap-6` inside `ProtectedLayout`. |
+| Add badges — Runs Locally                     | Group 4                  | Badge component styled; renders on dashboard and detail page.                                                                                       |
+| Add badges — Saved Securely                   | Group 4                  | Badge component reused with different icon/text.                                                                                                    |
+| Add badges — No Manual Data Entry             | Group 4                  | Badge component reused with different icon/text.                                                                                                    |
+| Update README screenshots section placeholder | Group 5                  | README.md gains a `## Screenshots` section with placeholder placeholders and instructions.                                                          |
+| Perform manual browser verification           | Group 5                  | Checklist item — user-side verification only.                                                                                                       |
 
 ## Relevant Trusted Skills
 
@@ -146,20 +146,23 @@ Group 2.
 
 ### Checklist
 
-- [ ] Verify `history-page.tsx` — it uses `<div className="flex flex-col gap-6">` without the `max-w-7xl` wrapper. Confirm whether `ProtectedLayout` already wraps this (it does via the `<main>` div). Audit for visual consistency.
-- [ ] Verify `parsing-detail-page.tsx` — it uses `<div className="flex flex-col gap-6">`. Same container audit.
-- [ ] Verify `new-parsing-page.tsx` — confirm container usage.
-- [ ] If any page uses inconsistent `gap-*`, `p-*`, or `max-w-*` values, normalize to the established pattern (`gap-6`, `max-w-7xl`).
-- [ ] Run `npm run format`.
+- [x] Verify `history-page.tsx` — it uses `<div className="flex flex-col gap-6">` without the `max-w-7xl` wrapper. Confirm whether `ProtectedLayout` already wraps this (it does via the `<main>` div). Audit for visual consistency.
+- [x] Verify `parsing-detail-page.tsx` — it uses `<div className="flex flex-col gap-6">`. Same container audit.
+- [x] Verify `new-parsing-page.tsx` — confirm container usage.
+- [x] If any page uses inconsistent `gap-*`, `p-*`, or `max-w-*` values, normalize to the established pattern (`gap-6`, `max-w-7xl`).
+- [x] Run `npm run format`.
 
 ### Verification
 
-- [ ] `npm run format` passes.
-- [ ] `npm run lint` passes.
+- [x] `npm run format` passes.
+- [x] `npm run lint` passes.
+- [x] `npm run typecheck` passes.
+- [x] `npm run test` passes (169 passed | 5 skipped).
+- [x] `npm run build` passes.
 
 ### Exit Criteria
 
-- [ ] All protected pages use consistent spacing aligned with `ProtectedLayout`.
+- [x] All protected pages use consistent spacing aligned with `ProtectedLayout`.
 
 ### Suggested Commit
 

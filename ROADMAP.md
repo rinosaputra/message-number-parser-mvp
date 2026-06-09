@@ -872,12 +872,12 @@ Make the MVP easy to present to clients.
 - [x] Add polished empty states. _(Phase 7 Group 1)_
 - [x] Add polished loading states. _(Phase 7 Group 1)_
 - [x] Add polished error states. _(Phase 7 Group 1)_
-- [x] Add consistent responsive spacing. _(Phase 7 Group 2 — dashboard uses the same `gap-6` rhythm inside `ProtectedLayout`'s `max-w-7xl` container; other protected pages audited in Group 3)_
+- [x] Add consistent responsive spacing. _(Phase 7 Groups 2 + 3 — `ProtectedLayout` enforces `mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8`; every protected page uses `flex flex-col gap-6`; login/register are intentionally full-screen centered forms with their own `max-w-md` shell)_
 - [x] Add badges: _(Phase 7 Group 2)_
   - [x] `Runs Locally`
   - [x] `Saved Securely`
   - [x] `No Manual Data Entry`
-- [ ] Update README screenshots section placeholder. _(Group 4)_
+- [x] Update README screenshots section placeholder. _(Phase 7 Group 4 — README has a Screenshots section with placeholder paths under the git-ignored `.screenshots/` directory and a capture procedure)_
 - [ ] Perform manual browser verification. _(Group 5)_
 
 ## Exit Criteria

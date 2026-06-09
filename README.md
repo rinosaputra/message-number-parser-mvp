@@ -22,6 +22,26 @@ There is no custom backend. Firebase Authentication and Cloud Firestore are the 
 - Vitest + Testing Library, Prettier, ESLint
 - `firebase-tools` (project-local dev dependency)
 
+## Screenshots
+
+Placeholder slots for the four core screens. Capture locally and reference from this section — the `.screenshots/` directory is git-ignored and no images are committed.
+
+| Screen                         | Path to capture                   |
+| ------------------------------ | --------------------------------- |
+| Dashboard                      | `.screenshots/dashboard.png`      |
+| New Parsing (with sample data) | `.screenshots/new-parsing.png`    |
+| History (with sample data)     | `.screenshots/history.png`        |
+| Parsing Detail                 | `.screenshots/parsing-detail.png` |
+
+### Capturing screenshots
+
+1. Start the Firebase emulators: `npm run firebase:emulators`.
+2. In `.env.local`, set `VITE_USE_FIREBASE_EMULATORS=true` (then restart `npm run dev`).
+3. Open the app and register a test user.
+4. Paste the default H1 sample into the New Parsing page, run the parser, and save the result so the History and Parsing Detail pages have data.
+5. Navigate to each page above and save a `.png` (browser DevTools → responsive mode, ~1280×800, is a good default).
+6. Drop the files into `.screenshots/`. They are git-ignored, so they stay local.
+
 ## Prerequisites
 
 - Node.js (version compatible with Vite 8 — see [Vite's requirements](https://vite.dev/guide/))

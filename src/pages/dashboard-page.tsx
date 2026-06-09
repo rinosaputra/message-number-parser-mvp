@@ -1,4 +1,4 @@
-import { Code2Icon, ListIcon, ShieldCheckIcon, ShieldIcon } from "lucide-react";
+import { Code2Icon, ListIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -10,13 +10,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { TrustBadges } from "@/components/shared/trust-badges";
 import { useAuth } from "@/features/auth/hooks/use-auth";
-
-const TRUST_BADGES = [
-  { icon: ShieldCheckIcon, text: "Runs Locally" },
-  { icon: ShieldIcon, text: "Saved Securely" },
-  { icon: Code2Icon, text: "No Manual Data Entry" },
-];
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -30,17 +25,7 @@ export function DashboardPage() {
         </p>
       </header>
 
-      <ul aria-label="MVP trust badges" className="flex flex-wrap items-center gap-2">
-        {TRUST_BADGES.map(({ icon: Icon, text }) => (
-          <li
-            key={text}
-            className="border-border text-muted-foreground inline-flex items-center gap-1.5 rounded-full border bg-transparent px-3 py-1 text-xs font-medium"
-          >
-            <Icon className="size-3.5" aria-hidden="true" />
-            <span>{text}</span>
-          </li>
-        ))}
-      </ul>
+      <TrustBadges />
 
       <div className="grid gap-6 sm:grid-cols-2">
         <Card>
