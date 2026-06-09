@@ -24,7 +24,8 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "..");
 
-const modeArg = (process.argv[2] || "auto").toLowerCase();
+const rawModeArg = (process.argv[2] || "auto").toLowerCase();
+const modeArg = rawModeArg.startsWith("--") ? rawModeArg.slice(2) : rawModeArg;
 
 /**
  * Auto mode:

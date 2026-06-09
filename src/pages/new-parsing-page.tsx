@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 
 import { HydrationGate } from "@/features/parser/components/hydration-gate";
 import { DraftIndicator } from "@/features/parser/components/draft-indicator";
-import { ClearDraftButton } from "@/features/parser/components/clear-draft-button";
+import { ClearDraftDialog } from "@/features/parser/components/clear-draft-dialog";
 import { ParserInputCard } from "@/features/parser/components/parser-input-card";
 import { ParserSummaryGrid } from "@/features/parser/components/parser-summary-grid";
 import { ValidationAlert } from "@/features/parser/components/validation-alert";
@@ -12,6 +12,7 @@ import { parseNumberMessage } from "@/features/parser/lib/parse-number-message";
 
 export function NewParsingPage() {
   const setResult = useParserDraftStore((s) => s.setResult);
+  const clearDraft = useParserDraftStore((s) => s.clearDraft);
   const result = useParserDraftStore((s) => s.draft.result);
   const [isRunning, setIsRunning] = useState(false);
 
@@ -27,6 +28,10 @@ export function NewParsingPage() {
     [setResult],
   );
 
+  const handleConfirmClear = useCallback(() => {
+    void clearDraft();
+  }, [clearDraft]);
+
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
@@ -40,7 +45,7 @@ export function NewParsingPage() {
       <HydrationGate>
         <div className="flex items-center gap-3">
           <DraftIndicator />
-          <ClearDraftButton />
+          <ClearDraftDialog onConfirm={handleConfirmClear} />
         </div>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
           <div className="flex flex-col gap-6">

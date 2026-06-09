@@ -12,12 +12,12 @@ export function LoginPage() {
         <CardHeader className="gap-3">
           <div
             aria-hidden
-            className="bg-primary/10 text-primary flex h-10 w-10 items-center justify-center rounded-md text-base font-semibold"
+            className="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center self-start rounded-md text-base font-semibold"
           >
             M
           </div>
-          <div>
-            <CardTitle className="mb-1.5 text-2xl">Sign in to Message Number Parser</CardTitle>
+          <div className="space-y-1.5">
+            <CardTitle className="text-2xl leading-tight">Sign in to Message Number Parser</CardTitle>
             <CardDescription className="text-base">
               Parse messages locally. Save results to your private history.
             </CardDescription>

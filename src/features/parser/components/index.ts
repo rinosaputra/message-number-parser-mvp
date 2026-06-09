@@ -1,6 +1,5 @@
 export { HydrationGate } from "./hydration-gate";
 export { DraftIndicator } from "./draft-indicator";
-export { ClearDraftButton } from "./clear-draft-button";
 export { ClearDraftDialog } from "./clear-draft-dialog";
 export { ParserInputCard } from "./parser-input-card";
 export { ParserActionBar } from "./parser-action-bar";

@@ -12,12 +12,12 @@ export function RegisterPage() {
         <CardHeader className="gap-3">
           <div
             aria-hidden
-            className="bg-primary/10 text-primary flex h-10 w-10 items-center justify-center rounded-md text-base font-semibold"
+            className="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center self-start rounded-md text-base font-semibold"
           >
             M
           </div>
-          <div>
-            <CardTitle className="mb-1.5 text-2xl">
+          <div className="space-y-1.5">
+            <CardTitle className="text-2xl leading-tight">
               Create your Message Number Parser account
             </CardTitle>
             <CardDescription className="text-base">
