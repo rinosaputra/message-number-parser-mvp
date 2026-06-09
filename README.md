@@ -35,7 +35,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Firebase Console setup steps will be documented in Phase 1 (see [`ROADMAP.md`](ROADMAP.md)). Until Phase 1 lands, the app will start but cannot authenticate or persist data.
+See [Firebase Setup](#firebase-setup) below for the full walk-through.
 
 ## Scripts
 
@@ -94,6 +94,36 @@ Copy `.env.example` to `.env.local` and fill in the values for your Firebase Web
 | `VITE_FIREBASE_APP_ID`              | Firebase app id                           |
 
 The app validates required env vars before Firebase initialization and surfaces a developer-friendly error if any are missing. Env values are never logged.
+
+## Firebase Setup
+
+1. Create a Firebase project at [console.firebase.google.com](https://console.firebase.google.com/).
+2. **Enable Email/Password sign-in** under _Build → Authentication → Sign-in method_. This is required by Phase 2 (Authentication) and does not need to be wired up yet.
+3. **Create a Cloud Firestore database** under _Build → Firestore Database → Create database_. Choose **Production mode** and select a region close to your users. The default `nam5` (United States) is fine for the MVP.
+4. **Register a Web app** under _Project settings → General → Your apps → Add app → Web_ (`</>` icon). Copy the six config values (`apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, `appId`) into your local `.env.local`:
+   ```bash
+   cp .env.example .env.local
+   # then edit .env.local and paste the values
+   ```
+5. **Publish the security rules** from the repo root:
+
+   ```bash
+   firebase deploy --only firestore:rules
+   ```
+
+   Or open _Firestore Database → Rules_ in the console, paste the contents of [`firestore.rules`](firestore.rules), and click **Publish**. The rules isolate every document in the `parsingRecords` collection by `request.auth.uid` — users can only read, write, update, and delete their own records.
+
+   > The rules file is the source of truth. Re-run `firebase deploy --only firestore:rules` after any rule change.
+
+### Firestore Persistent Offline Cache
+
+**Intentionally disabled.** The MVP does not call `enableIndexedDbPersistence` or `enableMultiTabIndexedDbPersistence`. Drafts live in browser IndexedDB via `idb-keyval` (scoped by Firebase UID) but Firestore reads and writes go straight to the network. Trusted-device offline cache is in the deferred backlog.
+
+### Troubleshooting
+
+- `FirebaseEnvError: Missing required Firebase environment variable(s): ...` — open `.env.local` and fill in every key listed in the error. The error message lists the missing key names; it never includes your values.
+- `permission-denied` from Firestore — confirm you ran `firebase deploy --only firestore:rules` after editing `firestore.rules`, and that you are signed in.
+- HMR re-initializes the Firebase app? — no, `getApps().length ? getApp() : initializeApp(...)` guarantees a single app instance per page.
 
 ## Status
 
