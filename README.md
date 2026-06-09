@@ -86,7 +86,8 @@ src/
     parsing-history/
   lib/
     firebase/    # firebase.ts, firebase-auth.ts, firestore.ts
-    storage/     # indexed-db-storage.ts
+    query/       # query-keys.ts (TanStack Query key factory)
+    storage/     # indexed-db-storage.ts (idb-keyval adapter, UID-scoped)
   pages/         # login, register, dashboard, new-parsing, parsing-history, parsing-detail
   test/          # vitest setup + smoke test
   main.tsx

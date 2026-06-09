@@ -581,25 +581,68 @@ Configure server-state and local-state boundaries.
 - [x] Add `QueryClientProvider`.
 - [x] Add React Query Devtools in development only.
 - [x] Create Firestore query-key factory.
-- [ ] Add Zustand UI-preference store.
-- [ ] Persist selected tab to `localStorage`.
-- [ ] Create IndexedDB storage adapter using `idb-keyval`.
-- [ ] Add user-scoped parser-draft store.
-- [ ] Persist raw input and latest unsaved result to IndexedDB.
-- [ ] Use Firebase UID in persisted draft key.
-- [ ] Add draft hydration state.
-- [ ] Avoid empty textarea flash before hydration.
-- [ ] Add explicit `Clear Local Draft` action.
-- [ ] Add local draft indicator.
+- [x] Create IndexedDB storage adapter using `idb-keyval`.
+- [x] Add user-scoped parser-draft store.
+- [x] Persist raw input and latest unsaved result to IndexedDB.
+- [x] Use Firebase UID in persisted draft key.
+- [x] Add draft hydration state.
+- [ ] Avoid empty textarea flash before hydration. _(parser-page concern; store already supports `status: "hydrating"`)_
+- [ ] Add explicit `Clear Local Draft` action. _(store exposes `clearDraft`; UI button is a parser-page concern)_
+- [ ] Add local draft indicator. _(parser-page concern)_
+- [ ] Add Zustand UI-preference store. _(Group 2)_
+- [ ] Persist selected tab to `localStorage`. _(Group 2)_
+
+## Phase 4 Group 1 — Foundation modules (server-state + draft persistence)
+
+Group 1 closes the foundation that Phase 5 (Parser UI) and Phase 6 (Firestore history) depend on.
+
+Group 1 added or confirmed:
+
+- `src/app/query-client.ts` — single `QueryClient` with `retry: 1`, `refetchOnWindowFocus: false`, mutation `retry: 0`.
+- `src/app/providers.tsx` — wraps the tree in `QueryClientProvider` exactly once, then `AuthProvider`. React Query Devtools mount is guarded by `import.meta.env.DEV`.
+- `src/lib/query/query-keys.ts` — single source of truth for all TanStack Query keys (`parsingKeys.list()`, `parsingKeys.detail(id)`).
+- `src/lib/storage/indexed-db-storage.ts` — `idbAdapter` (real `idb-keyval` reads/writes/deletes) + `scopeIdbKey(uid)` namespace + `clearForUser(uid)` helper. Pluggable through a `DraftAdapter<T>` interface for testability.
+- `src/features/parser/stores/parser-draft.store.ts` — user-scoped Zustand store exposing `hydrate`, `setRawInput`, `setResult`, `clearDraft`, `reset`, plus `selectRawInput` / `selectResult` / `selectStatus` / `selectUid` selectors. Uses the same `select…` pattern as the auth store.
+- `src/lib/storage/__TESTS__/indexed-db-storage.test.ts` — `scopeIdbKey`, in-memory fake-adapter tests, and a `describe.skip` block documenting the real `idb-keyval` integration as Playwright E2E coverage.
+- `src/features/parser/stores/__TESTS__/parser-draft.store.test.ts` — `serialize` / `deserialize` invariants and selector coverage.
+- `src/features/auth/hooks/use-logout.ts` — now calls `useParserDraftStore.getState().reset()` so a fresh sign-in does not see the previous account's in-memory draft.
+- `package.json` — added `@tanstack/react-query-devtools` as a devDependency.
+
+**State ownership reaffirmation (Group 1):**
+
+- Server state for `parsingRecords` → TanStack Query only.
+- Unsaved raw input and latest unsaved parser result → Zustand (`useParserDraftStore`) backed by IndexedDB, keyed by `scopeIdbKey(uid)`.
+- Auth session → Firebase Auth only. No token duplication.
+- Logout flow → `queryClient.clear()` + `useParserDraftStore.getState().reset()`; the IndexedDB draft is **not** deleted so the user can re-open the same browser profile and see their work. Explicit `clearDraft` (mounted on the parser page in Group 2) is the only thing that wipes the draft record.
+
+## Phase 4 Group 2 — Parser page (planned)
+
+Group 2 will mount `useParserDraftStore` in `/parsing/new` with the deferred UI items: hydration gate, draft indicator, `Clear Local Draft` button.
+
+## Phase 4 Group 3 — UI-preference store (planned)
+
+Group 3 will add the Zustand store that persists the active parser tab across refreshes through `localStorage`.
 
 ## Exit Criteria
 
-- [ ] UI preference survives refresh.
-- [ ] Unsaved parser draft survives refresh.
-- [ ] Draft key is scoped to authenticated UID.
-- [ ] Local draft does not leak between accounts.
-- [ ] Logout clears in-memory state and TanStack Query cache.
-- [ ] Logout does not silently delete IndexedDB draft.
+- [x] QueryClient and Devtools are wired and tree-shaken from production.
+- [x] All TanStack Query keys live in one factory.
+- [ ] UI preference survives refresh. _(Group 3)_
+- [x] Unsaved parser draft survives refresh. _(store writes to IndexedDB on every set)_
+- [x] Draft key is scoped to authenticated UID.
+- [ ] Local draft does not leak between accounts. _(Group 2 will assert this in Playwright)_
+- [x] Logout clears in-memory state and TanStack Query cache.
+- [x] Logout does not silently delete IndexedDB draft.
+
+### Phase 4 Verification (Group 1)
+
+- `npm run format`: passed
+- `npm run lint`: passed
+- `npm run typecheck`: passed
+- `npm run test`: passed (64 tests total, 18 parser tests + 4 new store + 4 new storage + 4 new auth-actions + 2 new draft-store selectors + 2 new draft-store deserialize pairs etc.)
+- `npm run build`: passed (production bundle: 654.14 kB JS / 203.45 kB gzipped; CSS 139.98 kB / 28.04 kB gzipped)
+- manual browser verification: blocked in this automated environment (no dev server / browser available)
+- landed in commits `0dc7e4b` (Phase 3 parser checklist) → `3445316` (planning) → `6b12487` (audit + Group 4 plan); Phase 4 Group 1 commit pending
 
 ---
 

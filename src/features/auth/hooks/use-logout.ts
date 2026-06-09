@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { queryClient } from "@/app/query-client";
 import { auth } from "@/lib/firebase/firebase-auth";
+import { useParserDraftStore } from "@/features/parser/stores/parser-draft.store";
 
 export function useLogout() {
   const navigate = useNavigate();
@@ -10,11 +11,11 @@ export function useLogout() {
   return useCallback(async () => {
     try {
       await auth.signOut();
-      queryClient.clear();
-      // Clear in-memory parser state once the draft store exists (Phase 4 integration requirement)
     } catch {
-      // signOut is best-effort; navigate away regardless
+      // signOut is best-effort; local state is still cleared below
     } finally {
+      queryClient.clear();
+      useParserDraftStore.getState().reset();
       navigate("/login", { replace: true });
     }
   }, [navigate]);
