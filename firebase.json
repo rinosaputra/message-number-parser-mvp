@@ -2,6 +2,16 @@
   "firestore": {
     "rules": "firestore.rules"
   },
+  "hosting": {
+    "public": "dist",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
   "emulators": {
     "auth": {
       "host": "127.0.0.1",
@@ -10,6 +20,10 @@
     "firestore": {
       "host": "127.0.0.1",
       "port": 8080
+    },
+    "hosting": {
+      "host": "127.0.0.1",
+      "port": 5000
     },
     "ui": {
       "enabled": true,

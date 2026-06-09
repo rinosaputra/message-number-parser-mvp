@@ -28,6 +28,8 @@ Register
 
 The first implementation is intentionally small and client-focused. Do not introduce backend infrastructure unless explicitly approved.
 
+The active roadmap (`ROADMAP.md`) extends the original MVP into a configurable transformation-pipeline application across Phases 8–12, adding parser presets, draft versions, a configurable pipeline engine, a builder UI, and production auth hardening on Firebase Hosting. The original MVP phase records are archived under `.archive/0/`.
+
 ---
 
 ## Approved Stack Baseline
@@ -41,11 +43,14 @@ Use the following approved baseline:
 - shadcn/ui
 - Firebase Authentication
 - Cloud Firestore
+- Firebase Hosting
+- Firebase Local Emulator Suite
 - React Router
 - TanStack Query
 - Zustand
 - IndexedDB through `idb-keyval`
 - Vitest
+- Playwright
 - Prettier
 - ESLint
 
@@ -69,11 +74,15 @@ Do not implement these before explicit approval:
 - external API
 - Firestore persistent offline cache
 - Google Login
+- admin dashboard
+- broad analytics
+
+The following items remain explicitly approved but **planned for Phase 12** and must not be implemented before that phase is opened:
+
 - forgot-password flow
 - email verification
-- admin dashboard
-- deployment automation
-- broad analytics
+- production Firebase Hosting deployment
+- production email-template and Authorized Domains configuration
 
 ---
 
@@ -513,12 +522,21 @@ Use:
     "test:watch": "vitest",
     "typecheck": "tsc -b --pretty false",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "firebase:emulators": "firebase emulators:start --project demo-message-number-parser-mvp",
+    "firebase:emulators:seeded": "firebase emulators:start --import .firebase-emulator-data --export-on-exit .firebase-emulator-data --project demo-message-number-parser-mvp",
+    "firebase:emulators:export": "firebase emulators:export .firebase-emulator-data --project demo-message-number-parser-mvp",
+    "firebase:hosting:emulator": "npm run build && firebase emulators:start --only hosting --project demo-message-number-parser-mvp",
+    "firebase:deploy:hosting": "npm run build && firebase deploy --only hosting"
   }
 }
 ```
 
-Do not add scripts for tools that are not installed.
+Rules:
+
+- Do not add scripts for tools that are not installed.
+- `firebase:emulators` launches all emulators declared in `firebase.json` (Auth, Firestore, Hosting, UI) so the Emulator Suite UI can verify the full local stack.
+- The Vite dev server and the Firebase Hosting Emulator are independent verification surfaces — Vite HMR (5173) is the development loop, the Hosting Emulator (5000) is the build-verification loop.
 
 ---
 
@@ -635,6 +653,7 @@ Approved local emulators:
 ```text
 Authentication Emulator
 Cloud Firestore Emulator
+Firebase Hosting Emulator
 Emulator Suite UI
 ```
 
@@ -645,6 +664,7 @@ Ports:
 ```text
 Auth: 127.0.0.1:9099
 Firestore: 127.0.0.1:8080
+Hosting: 127.0.0.1:5000
 UI: 127.0.0.1:4000
 ```
 
@@ -657,6 +677,7 @@ Rules:
 - Never use production Firebase project ID as the default emulator project.
 - Keep `firestore.rules` restrictive. Do not use `allow read, write: if true`.
 - Do not commit `.env.local`.
+- Do not commit `.env.emulator`.
 - Do not commit `.firebase-emulator-data/`.
 - Do not invent production credentials.
 - Use local `firebase-tools` through npm scripts.
@@ -664,11 +685,21 @@ Rules:
 - Stop only verified emulator process PIDs created by the active task.
 - Never run `taskkill /f /im node.exe`.
 
+Firebase Hosting Emulator rules:
+
+- Serves the production `dist/` build, not the Vite HMR output.
+- Bind on `127.0.0.1:5000`.
+- The SPA rewrite (`**` → `/index.html`) is exercised by the Hosting Emulator the same way it runs in production Hosting — verify React Router deep links (`/login`, `/register`, `/dashboard`, `/parsing/new`, `/history`) on the Hosting Emulator before any production deploy.
+- A protected route may redirect to `/login` (auth gate) but it must not return a Hosting 404.
+- The Hosting Emulator is **not** a Vite replacement. Vite HMR at `127.0.0.1:5173` remains the development surface.
+
 Verification checklist:
 
 - Confirm Auth Emulator starts.
 - Confirm Firestore Emulator starts.
-- Confirm Emulator Suite UI opens.
+- Confirm Hosting Emulator starts and serves `dist/`.
+- Confirm Emulator Suite UI lists Authentication, Firestore, and Hosting.
+- Confirm SPA rewrite works for `/login`, `/register`, `/dashboard`, `/parsing/new`, `/history`.
 - Confirm app login/register goes to Auth Emulator.
 - Confirm Firestore parsingRecords writes go to Firestore Emulator.
 - Confirm production Firebase is not accessed during emulator development.
@@ -780,6 +811,18 @@ Rules:
 - Planning skills may write planning Markdown but must not modify application source code.
 - Audit skills are read-only for application source code unless the user explicitly requests repair.
 
+### Archive Policy
+
+Historical planning Markdown is archived when a release baseline is bumped. The current baseline is `1.0.1` and the archive root is `.archive/0/`.
+
+- Archived `ROADMAP.md` lives at `.archive/0/ROADMAP.md`.
+- Archived `.logs/**/*.md` files are mirrored under `.archive/0/.logs/**/*.md`, preserving relative paths.
+- Do **not** move `.logs/**/*.json` files; leave them in place for the new baseline to keep appending.
+- Do not delete `.logs/`, `.archive/0/`, or any individual archive file unless explicitly required.
+- When a new release baseline is opened in the future, use `.archive/1/`, `.archive/2/`, and so on.
+- `.archive/0/` is commit-eligible — the historical Markdown is part of the project's record.
+- Never overwrite a conflicting file in `.archive/<n>/` silently. Report the conflict and stop the conflicting move while continuing safe non-conflicting work.
+
 ---
 
 ## Mandatory Task Workflow
@@ -789,7 +832,7 @@ For each scoped implementation task:
 ```text
 1. Read AGENTS.md.
 2. Read CLAUDE.md.
-3. Read the relevant ROADMAP.md phase.
+3. Read the relevant ROADMAP.md phase (root ROADMAP.md is authoritative for the active baseline; .archive/<n>/ROADMAP.md is historical).
 4. Audit existing files.
 5. Implement one small logical scope.
 6. Run the smallest relevant verification.

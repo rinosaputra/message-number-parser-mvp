@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Three files govern AI agent behavior. Read in this order:
 
 1. **`AGENTS.md`** — permanent operating rules (stack, state boundaries, parser rules, Firestore rules, routes, scripts, git, process cleanup, task workflow, report format). Authoritative.
-2. **`ROADMAP.md`** — phase-by-phase implementation plan and progress source of truth. Pick work from the **active phase only**.
+2. **`ROADMAP.md`** — phase-by-phase implementation plan and progress source of truth for the active baseline. Pick work from the **active phase only**. The historical MVP roadmap for the previous baseline is archived at `.archive/0/ROADMAP.md` — read it only for context, never as a current plan.
 3. **`CLAUDE.md`** (this file) — concise project snapshot, architecture overview, and what is not yet built.
 
 Do not duplicate rules from `AGENTS.md` into code or docs — link back to it.
@@ -48,7 +48,9 @@ No custom backend. Firebase Auth + Cloud Firestore is the only server dependency
 
 ## Current State
 
-**Phase 0 — Repository Foundation**, **Phase 1 — Firebase Baseline**, **Phase 1.5 — Firebase Emulator Development Baseline**, **Phase 1.6 — Playwright Browser Verification Baseline**, **Phase 2 — Authentication**, **Phase 3 — Deterministic Parser Core**, and **Phase 4 — TanStack Query and Local State Foundation** are complete and verified. **Phase 5 — Parser UI** (parser input + draft UX + 4-tab result view + protected layout) is complete and verified. The next active phase is **Phase 6 — Firestore Parsing History** — see [ROADMAP.md](ROADMAP.md).
+**Baseline 1.0.0** (Phases 0–7) is complete and archived. The original MVP — **Phase 0 — Repository Foundation**, **Phase 1 — Firebase Baseline**, **Phase 1.5 — Firebase Emulator Development Baseline**, **Phase 1.6 — Playwright Browser Verification Baseline**, **Phase 2 — Authentication**, **Phase 3 — Deterministic Parser Core**, **Phase 4 — TanStack Query and Local State Foundation**, **Phase 5 — Parser UI**, **Phase 6 — Firestore Parsing History**, and **Phase 7 — User-Driven Dashboard Affordances** — is complete and verified. The historical roadmap is at `.archive/0/ROADMAP.md`.
+
+The current release is **`1.0.1`** and the active phase is **Phase 8 — Release Reset, Archive Migration, and Hosting Emulator Baseline**. Subsequent phases plan parser presets, the configurable transformation-pipeline engine, the parser builder UI, and production auth hardening on Firebase Hosting. See the root [ROADMAP.md](ROADMAP.md) for full scope.
 
 Read [ROADMAP.md](ROADMAP.md) before any change. Always audit existing files before editing.
 
@@ -75,6 +77,17 @@ Use stable Markdown files under `.logs/`.
 -> read .logs/session-resume.md
 ```
 
+When a release baseline is bumped, the previous baseline's planning Markdown is archived under `.archive/<n>/`:
+
+```text
+.archive/0/ROADMAP.md
+.archive/0/.logs/phase-<n>-task-groups.md
+.archive/0/.logs/phase-<n>-audit.md
+.archive/0/.logs/tasks/phase-<n>-group-<k>-audit.md
+```
+
+Do not move `.logs/**/*.json` files. `.archive/<n>/` is commit-eligible historical record.
+
 Re-read generated files after writing.
 
 Do not create timestamped planning files.
@@ -85,7 +98,7 @@ Do not create timestamped planning files.
 
 ### Approved Stack (target)
 
-Vite · React · TypeScript · Tailwind CSS · shadcn/ui · Firebase Auth · Cloud Firestore · React Router · TanStack Query · Zustand · IndexedDB via `idb-keyval` · Vitest · Prettier · ESLint.
+Vite · React · TypeScript · Tailwind CSS · shadcn/ui · Firebase Auth · Cloud Firestore · Firebase Hosting · Firebase Local Emulator Suite · React Router · TanStack Query · Zustand · IndexedDB via `idb-keyval` · Vitest · Playwright · Prettier · ESLint.
 
 Full **deferred** list and **dependency rule** in `AGENTS.md`. Adding any unapproved dependency requires purpose/advantages/disadvantages/impact/alternatives/recommendation + approval before install.
 
@@ -180,6 +193,8 @@ Single collection: `parsingRecords`. Document fields: `userId`, `title`, `code`,
 /                                     -> /dashboard if authed, /login otherwise
 ```
 
+`firebase.json` must rewrite all non-asset paths to `/index.html` so React Router deep links (`/login`, `/register`, `/dashboard`, `/parsing/new`, `/history`, `/history/:parsingId`) work on Firebase Hosting and the Hosting Emulator. A protected route may redirect due to auth state, but it must not return a Hosting 404.
+
 Required parser-result tabs: `Table`, `Raw Groups`, `JSON`, `Trace`. Required parsing-page actions: `Run Parser`, `Save Result`, `Reset Sample`, `Clear Input`, `Clear Local Draft`. Required summary cards: `Code`, `Source Rows`, `Extracted Groups`, `Atomic Items`, `Total Quantity`, `Warnings`. Show "Draft saved locally on this browser" when a draft exists. Do not flash an empty textarea before IndexedDB hydration finishes.
 
 ---
@@ -206,13 +221,17 @@ Validate env vars before Firebase init; surface developer-friendly errors. Never
 Local development uses the Firebase Local Emulator Suite:
 
 ```text
-Auth Emulator: 127.0.0.1:9099
-Firestore Emulator: 127.0.0.1:8080
-Emulator UI: 127.0.0.1:4000
-Project ID: demo-message-number-parser-mvp
+Auth Emulator:        127.0.0.1:9099
+Firestore Emulator:   127.0.0.1:8080
+Hosting Emulator:     127.0.0.1:5000
+Emulator UI:          127.0.0.1:4000
+Vite HMR (dev):       127.0.0.1:5173
+Project ID:           demo-message-number-parser-mvp
 ```
 
-Start:
+The Hosting Emulator on `127.0.0.1:5000` serves the built `dist/` with the SPA rewrite so deep links resolve. It is **not** a replacement for Vite HMR (`npm run dev` on `:5173`) — HMR is for inner-loop development, the Hosting Emulator is for deployment-shape verification.
+
+Start all configured emulators (Auth + Firestore + Hosting + UI):
 
 ```bash
 npm run firebase:emulators
@@ -224,14 +243,21 @@ Optional persisted local dataset:
 npm run firebase:emulators:seeded
 ```
 
+Hosting-only verification of the built SPA:
+
+```bash
+npm run firebase:hosting:emulator
+```
+
 Rules:
 
 - Set `VITE_USE_FIREBASE_EMULATORS=true` in local development only.
 - Do not enable emulators in production.
 - Keep Firestore rules restrictive.
 - Never write production credentials into `.env.example`.
-- Do not commit `.env.local` or `.firebase-emulator-data/`.
+- Do not commit `.env.local`, `.env.emulator`, or `.firebase-emulator-data/`.
 - Use Java 21 or newer for new local setups.
+- Do not run `firebase emulators:start --only hosting` for general development — it is a deployment-shape check, not a daily driver.
 
 ---
 
@@ -249,9 +275,11 @@ npm run test:watch     # vitest
 npm run test -- <path> # run a single test file
 npm run format         # prettier --write .
 npm run format:check   # prettier --check .
-npm run firebase:emulators      # start Auth + Firestore emulators
-npm run firebase:emulators:seeded # start with data persistence
-npm run firebase:emulators:export # export emulator data manually
+npm run firebase:emulators         # start all configured emulators (Auth + Firestore + Hosting + UI)
+npm run firebase:emulators:seeded  # start all configured emulators with data persistence
+npm run firebase:emulators:export  # export emulator data manually
+npm run firebase:hosting:emulator  # build SPA, then serve dist/ via the Hosting Emulator on :5000
+npm run firebase:deploy:hosting    # build SPA, then deploy to Firebase Hosting (Phase 12)
 npm run test:e2e        # playwright test (chromium)
 npm run test:e2e:headed # playwright test --headed
 npm run test:e2e:ui     # playwright test --ui

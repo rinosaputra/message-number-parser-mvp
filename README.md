@@ -1,5 +1,10 @@
 # Message Number Parser MVP
 
+> Current package version: **1.0.1**
+>
+> Active roadmap: [`ROADMAP.md`](ROADMAP.md) (Phase 8 — Release Reset, Archive Migration, and Hosting Emulator Baseline).
+> Historical roadmap: [`.archive/0/ROADMAP.md`](.archive/0/ROADMAP.md) (Phases 0–7).
+
 Standalone browser-based app that turns a semi-structured number message into an auditable, aggregated table. Runs the parser locally in the browser, optionally saves results to Cloud Firestore for personal history.
 
 Core journey:
@@ -8,15 +13,15 @@ Core journey:
 Register -> Login -> Dashboard -> Paste -> Run Parser -> Inspect -> Save -> History
 ```
 
-There is no custom backend. Firebase Authentication and Cloud Firestore are the only server dependencies.
+There is no custom backend. Firebase Authentication, Cloud Firestore, and Firebase Hosting are the only server dependencies.
 
-> For the full operating rules, stack baseline, state-ownership boundaries, parser contract, and deferred-feature list, see [`AGENTS.md`](AGENTS.md). For the phased implementation plan and progress, see [`ROADMAP.md`](ROADMAP.md).
+> For the full operating rules, stack baseline, state-ownership boundaries, parser contract, and deferred-feature list, see [`AGENTS.md`](AGENTS.md). For the active phased implementation plan and progress, see [`ROADMAP.md`](ROADMAP.md). For the archived Phase 0–7 plan, see [`.archive/0/ROADMAP.md`](.archive/0/ROADMAP.md).
 
 ## Stack
 
 - Vite, React 19, TypeScript
 - Tailwind CSS v4 + shadcn/ui (Base UI primitives)
-- Firebase Authentication, Cloud Firestore, Firebase Local Emulator Suite
+- Firebase Authentication, Cloud Firestore, **Firebase Hosting**, Firebase Local Emulator Suite
 - React Router, TanStack Query, Zustand
 - IndexedDB via `idb-keyval`
 - Vitest + Testing Library, Prettier, ESLint
@@ -77,9 +82,11 @@ See [Firebase Setup](#firebase-setup) below for the production-mode walk-through
 | `npm run test:watch`                | Run Vitest in watch mode                                        |
 | `npm run format`                    | Format the repository with Prettier                             |
 | `npm run format:check`              | Verify Prettier formatting (CI-friendly)                        |
-| `npm run firebase:emulators`        | Start Auth + Firestore emulators locally                        |
+| `npm run firebase:emulators`        | Start Auth + Firestore + Hosting emulators locally              |
 | `npm run firebase:emulators:seeded` | Start emulators with local data persistence                     |
 | `npm run firebase:emulators:export` | Export emulator data manually                                   |
+| `npm run firebase:hosting:emulator` | Build and start the Hosting Emulator (`127.0.0.1:5000`)         |
+| `npm run firebase:deploy:hosting`   | Build and deploy Hosting to a Firebase project                  |
 | `npm run test:e2e`                  | Run Playwright E2E tests (Chromium)                             |
 | `npm run test:e2e:headed`           | Run Playwright tests in headed mode                             |
 | `npm run test:e2e:ui`               | Open the Playwright UI                                          |
@@ -162,6 +169,24 @@ The app validates required env vars before Firebase initialization and surfaces 
 - `permission-denied` from Firestore — confirm you ran `firebase deploy --only firestore:rules` after editing `firestore.rules`, and that you are signed in.
 - HMR re-initializes the Firebase app? — no, `getApps().length ? getApp() : initializeApp(...)` guarantees a single app instance per page.
 
+### Deploy to Firebase Hosting
+
+1. Build the production bundle:
+
+   ```bash
+   npm run build
+   ```
+
+2. Deploy Hosting (and optionally the security rules together):
+
+   ```bash
+   npm run firebase:deploy:hosting
+   ```
+
+   You can also run `firebase deploy --only hosting` or deploy everything with `firebase deploy`.
+
+See the [Hosting Emulator section](#hosting-emulator) in the Emulator Development section below for local build-and-preview before deploying.
+
 ## Firebase Emulator Development
 
 Local development runs the Firebase Emulator Suite and Vite together through `concurrently`. The recommended command is:
@@ -231,8 +256,41 @@ Use this only when the Firebase Emulator Suite is already running separately (fo
 Auth Emulator       127.0.0.1:9099
 Firestore Emulator  127.0.0.1:8080
 Emulator UI         127.0.0.1:4000
+Hosting Emulator    127.0.0.1:5000
 Demo Project ID     demo-message-number-parser-mvp
 ```
+
+### Hosting Emulator
+
+The Firebase Hosting Emulator serves the production build (`dist/`) the same way Firebase Hosting does in production, including the SPA rewrite (`**` → `/index.html`) that protects React Router deep links. Use it to validate the build artifact before deploying.
+
+```bash
+npm run firebase:hosting:emulator
+```
+
+This runs `npm run build` and then `firebase emulators:start --only hosting --project demo-message-number-parser-mvp`. The local app is served at:
+
+```text
+http://127.0.0.1:5000
+```
+
+The Hosting Emulator is **not** a Vite replacement. Vite HMR at `http://127.0.0.1:5173` remains the development surface. Use the Hosting Emulator for build-validation and SPA rewrite verification.
+
+To preview the bundled build without the SPA rewrite semantics of the Hosting Emulator, `npm run preview` is also available.
+
+The Vite HMR dev server (`5173`) and the Hosting Emulator (`5000`) can run side-by-side — they bind to different ports.
+
+### SPA Rewrites and React Router Deep Links
+
+`firebase.json` configures the standard SPA rewrite:
+
+```json
+"rewrites": [
+  { "source": "**", "destination": "/index.html" }
+]
+```
+
+This means requests to `/login`, `/register`, `/dashboard`, `/parsing/new`, `/history`, etc. all resolve to `/index.html` on the Hosting Emulator and in production Hosting — React Router takes over and renders the right page. A protected route may still redirect to `/login` (auth gate), but it will never 404 on the Hosting Emulator.
 
 ### Safety Notes
 
@@ -245,9 +303,9 @@ Demo Project ID     demo-message-number-parser-mvp
 
 ## Status
 
-Active phase: **Phase 5 — Parser UI** (see [`ROADMAP.md`](ROADMAP.md)).
+Active phase: **Phase 8 — Release Reset, Archive Migration, and Hosting Emulator Baseline** (see [`ROADMAP.md`](ROADMAP.md)).
 
-Phase 4 (local persistence: parser-draft store + UI-prefs store) is complete. Phase 5 groups 1–5 are complete. The active parser-result tab persists across refreshes via `localStorage`, and the parser draft persists per-uid in IndexedDB.
+Phases 0–7 (original MVP) are complete and archived at [`.archive/0/ROADMAP.md`](.archive/0/ROADMAP.md). The package version has been reset to **1.0.1**, the Firebase Hosting Emulator is configured on `127.0.0.1:5000` (build preview of `dist/`), and `firebase:emulators` now launches the Auth + Firestore + Hosting emulators. Forgot-password and email-verification UI is **not** implemented yet — it is scoped for Phase 12.
 
 ## Phase 2 Routes
 
