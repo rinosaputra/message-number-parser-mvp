@@ -577,9 +577,9 @@ Configure server-state and local-state boundaries.
 
 ## Checklist
 
-- [ ] Add `QueryClient`.
-- [ ] Add `QueryClientProvider`.
-- [ ] Add React Query Devtools in development only.
+- [x] Add `QueryClient`.
+- [x] Add `QueryClientProvider`.
+- [x] Add React Query Devtools in development only.
 - [ ] Create Firestore query-key factory.
 - [ ] Add Zustand UI-preference store.
 - [ ] Persist selected tab to `localStorage`.
