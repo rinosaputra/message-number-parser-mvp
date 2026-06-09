@@ -86,34 +86,34 @@ Create a clean Vite React TypeScript repository with documentation and verificat
 
 ## Checklist
 
-- [ ] Initialize Vite React TypeScript project.
-- [ ] Install approved dependencies.
-- [ ] Configure Tailwind CSS.
-- [ ] Configure shadcn/ui.
-- [ ] Configure ESLint.
-- [ ] Configure Prettier.
-- [ ] Configure Vitest.
-- [ ] Configure path alias if needed.
-- [ ] Create source folders.
-- [ ] Create `.env.example`.
-- [ ] Add `.env.local` to `.gitignore`.
-- [ ] Create `README.md`.
-- [ ] Add standard scripts:
-  - [ ] `dev`
-  - [ ] `build`
-  - [ ] `lint`
-  - [ ] `typecheck`
-  - [ ] `test`
-  - [ ] `test:watch`
-  - [ ] `format`
-  - [ ] `format:check`
+- [x] Initialize Vite React TypeScript project.
+- [x] Install approved dependencies.
+- [x] Configure Tailwind CSS.
+- [x] Configure shadcn/ui.
+- [x] Configure ESLint.
+- [x] Configure Prettier.
+- [x] Configure Vitest.
+- [x] Configure path alias if needed.
+- [x] Create source folders.
+- [x] Create `.env.example`.
+- [x] Add `.env.local` to `.gitignore`.
+- [x] Create `README.md`.
+- [x] Add standard scripts:
+  - [x] `dev`
+  - [x] `build`
+  - [x] `lint`
+  - [x] `typecheck`
+  - [x] `test`
+  - [x] `test:watch`
+  - [x] `format`
+  - [x] `format:check`
 
 ## Exit Criteria
 
-- [ ] `npm run lint` passes.
-- [ ] `npm run typecheck` passes.
-- [ ] `npm run test` passes.
-- [ ] `npm run build` passes.
+- [x] `npm run lint` passes.
+- [x] `npm run typecheck` passes.
+- [x] `npm run test` passes.
+- [x] `npm run build` passes.
 
 ---
 

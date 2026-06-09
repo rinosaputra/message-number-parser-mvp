@@ -12,6 +12,15 @@ dist
 dist-ssr
 *.local
 
+# Local env files (explicit, in addition to *.local)
+.env
+.env.local
+.env.*.local
+
+# Test + coverage
+coverage
+*.tsbuildinfo
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

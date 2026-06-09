@@ -218,16 +218,16 @@ parse-number-message.test.ts
 
 Use these boundaries strictly:
 
-| State | Owner |
-|---|---|
-| Authenticated Firebase user | Firebase Authentication |
-| Login persistence | Firebase Authentication persistence |
-| Firestore parsing list | TanStack Query |
-| Firestore parsing detail | TanStack Query |
-| Firestore create/delete mutations | TanStack Query |
-| Unsaved raw parser input | Zustand persisted to IndexedDB |
-| Latest unsaved parser result | Zustand persisted to IndexedDB |
-| Selected parser-result tab | Zustand persisted to `localStorage` |
+| State                              | Owner                               |
+| ---------------------------------- | ----------------------------------- |
+| Authenticated Firebase user        | Firebase Authentication             |
+| Login persistence                  | Firebase Authentication persistence |
+| Firestore parsing list             | TanStack Query                      |
+| Firestore parsing detail           | TanStack Query                      |
+| Firestore create/delete mutations  | TanStack Query                      |
+| Unsaved raw parser input           | Zustand persisted to IndexedDB      |
+| Latest unsaved parser result       | Zustand persisted to IndexedDB      |
+| Selected parser-result tab         | Zustand persisted to `localStorage` |
 | Small non-sensitive UI preferences | Zustand persisted to `localStorage` |
 
 ### Required Guardrails

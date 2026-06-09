@@ -30,7 +30,7 @@ No custom backend. Firebase Auth + Cloud Firestore is the only server dependency
 
 ## Current State
 
-**Phase 0 — Repository Foundation** is in progress. The repo contains only the Vite + React + TypeScript starter template. None of the approved runtime dependencies are installed yet (`firebase`, `react-router-dom`, `@tanstack/react-query`, `zustand`, `idb-keyval`, `vitest`, `prettier`, `tailwindcss`, shadcn/ui). The standard `test`, `typecheck`, `format`, and `format:check` scripts are not yet wired in `package.json` — only `dev`, `build`, `lint`, and `preview` exist today.
+**Phase 0 — Repository Foundation** is complete and verified. Approved stack is installed, source layout and config are in place, and all five exit-criteria scripts (`format:check`, `lint`, `typecheck`, `test`, `build`) pass. **Phase 1 — Firebase Baseline** is the next active phase — see [ROADMAP.md](ROADMAP.md).
 
 Read [ROADMAP.md](ROADMAP.md) before any change. Always audit existing files before editing.
 
@@ -46,13 +46,13 @@ Full **deferred** list and **dependency rule** in `AGENTS.md`. Adding any unappr
 
 ### State Ownership (strict)
 
-| State | Owner |
-|---|---|
-| Authenticated Firebase user | Firebase Auth |
-| Login persistence | Firebase Auth (`browserLocalPersistence` / `browserSessionPersistence`) |
-| Firestore parsing list / detail / mutations | TanStack Query |
-| Unsaved raw input + latest unsaved result | Zustand → IndexedDB (key scoped by Firebase UID) |
-| Selected tab + small UI prefs | Zustand → `localStorage` |
+| State                                       | Owner                                                                   |
+| ------------------------------------------- | ----------------------------------------------------------------------- |
+| Authenticated Firebase user                 | Firebase Auth                                                           |
+| Login persistence                           | Firebase Auth (`browserLocalPersistence` / `browserSessionPersistence`) |
+| Firestore parsing list / detail / mutations | TanStack Query                                                          |
+| Unsaved raw input + latest unsaved result   | Zustand → IndexedDB (key scoped by Firebase UID)                        |
+| Selected tab + small UI prefs               | Zustand → `localStorage`                                                |
 
 **Never** persist auth tokens, passwords, refresh tokens, or Firebase user objects in Zustand / IndexedDB / localStorage / cookies. **Never** duplicate Firestore records into Zustand. Clear TanStack Query cache on logout. Drafts persist across logout — only explicit user action clears them.
 
