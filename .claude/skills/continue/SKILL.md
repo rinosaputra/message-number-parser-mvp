@@ -23,13 +23,18 @@ Run:
 2. Read CLAUDE.md.
 3. Read ROADMAP.md.
 4. Read README.md if it exists.
-5. Read every custom SKILL.md under:
-   .claude/skills/
-6. Run:
-   git branch --show-current
-   git status --short
-   git log -1 --oneline
-7. Inspect whether external skills are already installed.
+5. Read .logs/session-resume.md when available.
+6. Read .logs/current-task.md when available.
+7. Read relevant .logs/phase-<number>-task-groups.md when available.
+8. Read relevant .logs/phase-<number>-audit.md when available.
+9. Read relevant .logs/tasks/<task-id>-audit.md when available.
+10. Read every custom SKILL.md under:
+    .claude/skills/
+11. Run:
+    git branch --show-current
+    git status --short
+    git log -1 --oneline
+12. Inspect whether external skills are already installed.
 ```
 
 Inspect the repository tree only as needed.
@@ -118,6 +123,14 @@ unless explicitly requested.
 ## Suggested Commit Message
 
 - `type(scope): message`
+
+## Active Records
+
+- `.logs/current-task.md`: <content summary> | absent
+- `.logs/phase-<n>-task-groups.md`: present | absent
+- `.logs/phase-<n>-audit.md`: present | absent
+- `.logs/tasks/<id>-audit.md`: present | absent
+
 ```
 
 Do not modify files during `/continue`.

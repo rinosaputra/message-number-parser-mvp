@@ -724,6 +724,64 @@ Rules:
 
 ---
 
+## Persistent Planning, Audit, and Resume Records
+
+Use stable Markdown records under `.logs/`.
+
+### Phase Planning
+
+```text
+/group-task-phase <phase-number>
+-> .logs/phase-<phase-number>-task-groups.md
+```
+
+### Phase Audit
+
+```text
+/audit-phase <phase-number>
+-> .logs/phase-<phase-number>-audit.md
+```
+
+### Task Audit
+
+```text
+/audit-task <task-id-or-group>
+-> .logs/tasks/<task-id>-audit.md
+```
+
+### Task Resume
+
+```text
+/continue-task
+-> read .logs/current-task.md when available
+-> continue only the active logical scope
+```
+
+### Project Resume
+
+```text
+/continue
+-> read .logs/session-resume.md when available
+-> report current position
+-> recommend exactly one next task
+```
+
+Rules:
+
+- Use one stable filename per phase or task.
+- Read existing records before overwriting them.
+- Preserve useful notes when still valid.
+- Remove stale repository-state claims.
+- Map every roadmap checklist item into exactly one task group or explicitly defer it.
+- Keep each task group small enough for one logical commit.
+- Use checkbox syntax.
+- Re-read generated Markdown after writing.
+- Do not store secrets, raw `.env` values, large command output, or raw client data.
+- Planning skills may write planning Markdown but must not modify application source code.
+- Audit skills are read-only for application source code unless the user explicitly requests repair.
+
+---
+
 ## Mandatory Task Workflow
 
 For each scoped implementation task:

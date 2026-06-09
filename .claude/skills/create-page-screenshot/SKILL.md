@@ -106,3 +106,12 @@ Reference: `AGENTS.md` -> **External Skill Usage Policy**.
 * Do not create visual-regression baselines.
 * Do not navigate to production URLs — only local dev server.
 * For protected pages, ensure the user is authenticated in the browser session first.
+
+## Persistent Task State and Resume
+
+- Read `.logs/current-task.md` when available to align screenshot scope with the active task.
+- Read the relevant `.logs/tasks/<task-id>-audit.md` when available so screenshots are linked to verified work.
+- Use stable screenshot filenames tied to a route or state (e.g. `login-desktop.png`, `dashboard-mobile.png`).
+- When the user explicitly requests audit integration, append a short evidence line to the matching task audit instead of editing the audit in place.
+- Do not commit screenshots.
+- After screenshot verification of a changed UI, recommend `/audit-task <task-id>` so the audit reflects the latest visible state.

@@ -45,6 +45,22 @@ ui-debug.*.log
 *.sw?
 
 # Playwright local artifacts
-.logs/playwright/
 .screenshots/
 .playwright-cli/
+
+# Generated runtime artifacts under .logs
+.logs/*
+
+# Keep reviewed planning and audit Markdown
+!.logs/README.md
+!.logs/phase-*-task-groups.md
+!.logs/phase-*-audit.md
+!.logs/session-resume.md
+!.logs/current-task.md
+!.logs/tasks/
+!.logs/tasks/.gitkeep
+!.logs/tasks/*-audit.md
+
+# Legacy Playwright report location (kept here so older reports stay ignored even if
+# the .logs/* allowlist above changes)
+.logs/playwright/

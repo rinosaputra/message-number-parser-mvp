@@ -386,3 +386,53 @@ Rules:
 - review skill updates before applying them.
 
 See [`AGENTS.md`](AGENTS.md) -> **External Skill Usage Policy** for the full allowlist.
+
+## AI-Assisted Planning and Audit Workflow
+
+Phase plan:
+
+```text
+/group-task-phase 3
+```
+
+Generated file:
+
+```text
+.logs/phase-3-task-groups.md
+```
+
+Phase audit:
+
+```text
+/audit-phase 3
+```
+
+Generated file:
+
+```text
+.logs/phase-3-audit.md
+```
+
+Focused task audit:
+
+```text
+/audit-task phase-3-group-1
+```
+
+Generated file:
+
+```text
+.logs/tasks/phase-3-group-1-audit.md
+```
+
+Resume project:
+
+```text
+/continue
+```
+
+Resume interrupted task:
+
+```text
+/continue-task
+```

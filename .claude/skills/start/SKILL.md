@@ -37,16 +37,54 @@ Before modifying files:
 4. Read README.md if it exists.
 5. Read every custom SKILL.md under:
    .claude/skills/
-6. Run:
+6. Read .logs/session-resume.md if available.
+7. Read the matching .logs/phase-<number>-task-groups.md if available.
+8. Run:
    git branch --show-current
    git status --short
    git log -1 --oneline
-7. Inspect whether external skills are already installed.
-8. Inspect available skill CLI commands:
-   npx skills --help
+9. Inspect whether external skills are already installed.
+10. Inspect available skill CLI commands:
+    npx skills --help
 ```
 
 If Git is not initialized, report that clearly and continue only if the user requested initial setup.
+
+When implementation begins, write `.logs/current-task.md` using the format below. Keep it concise. After successful completion, update its `Status` field. If the active multi-step phase has no plan yet, recommend running `/group-task-phase <number>` before writing `current-task.md`.
+
+`current-task.md` format:
+
+```md
+# Current Task
+
+## Identity
+
+- Task ID:
+- Phase:
+- Group:
+- Status:
+- Branch:
+
+## Scope
+
+- ...
+
+## Files Expected
+
+- ...
+
+## Verification Required
+
+- ...
+
+## Last Known State
+
+- ...
+
+## Next Action
+
+- ...
+```
 
 ---
 

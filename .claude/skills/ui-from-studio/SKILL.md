@@ -320,6 +320,20 @@ taskkill /f /im node.exe
 
 ---
 
+## Persistent Task State and Resume
+
+When implementing or adapting UI:
+
+- Write or update `.logs/current-task.md` with a focused task ID using a stable, kebab-case slug.
+- Use a stable task ID of the form `ui-<route-or-feature>` (e.g. `ui-login-page`, `ui-dashboard`, `ui-parsing-new`, `ui-history`).
+- Record the local Shadcn Studio reference path used (block, source link, notes).
+- After verification, recommend running `/audit-task <task-id>`.
+- After UI implementation, recommend `/create-page-screenshot` for visual evidence.
+
+The skill does not commit screenshots and does not modify source code outside the UI scope.
+
+---
+
 ## Final Report
 
 ```md

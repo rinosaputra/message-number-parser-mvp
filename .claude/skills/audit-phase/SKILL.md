@@ -74,14 +74,28 @@ Before auditing:
 4. Read README.md if it exists.
 5. Read every custom SKILL.md under:
    .claude/skills/
-6. Run:
+6. Read .logs/phase-<phase-number>-task-groups.md if it exists.
+7. Read .logs/phase-<phase-number>-audit.md if it exists.
+8. Run:
    git branch --show-current
    git status --short
    git log -1 --oneline
-7. Inspect whether external skills are already installed.
+9. Inspect whether external skills are already installed.
 ```
 
 Then identify the requested phase in `ROADMAP.md`.
+
+---
+
+## Output File Rule
+
+Always write the generated audit to:
+
+```text
+.logs/phase-<phase-number>-audit.md
+```
+
+If a previous audit already exists, read it first, preserve still-valid findings, remove stale repository-state claims, and overwrite only after review. This skill is read-only for application source code unless the user explicitly asks for repairs.
 
 ---
 

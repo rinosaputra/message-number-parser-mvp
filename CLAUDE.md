@@ -54,6 +54,33 @@ Read [ROADMAP.md](ROADMAP.md) before any change. Always audit existing files bef
 
 ---
 
+## Planning and Audit Records
+
+Use stable Markdown files under `.logs/`.
+
+```text
+/group-task-phase 3
+-> .logs/phase-3-task-groups.md
+
+/audit-phase 3
+-> .logs/phase-3-audit.md
+
+/audit-task phase-3-group-1
+-> .logs/tasks/phase-3-group-1-audit.md
+
+/continue-task
+-> read .logs/current-task.md
+
+/continue
+-> read .logs/session-resume.md
+```
+
+Re-read generated files after writing.
+
+Do not create timestamped planning files.
+
+---
+
 ## Architecture
 
 ### Approved Stack (target)

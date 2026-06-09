@@ -165,6 +165,28 @@ Fix root causes rather than patching symptoms one-by-one.
 
 ---
 
+## Persistent Task State
+
+When the repair work begins, write or update `.logs/current-task.md` with a focused TypeScript repair task ID.
+
+Use stable task IDs such as:
+
+```text
+fix-tsc-auth-provider
+fix-tsc-parser-types
+fix-tsc-firestore-repository
+```
+
+Rules:
+
+- Keep fixes limited to one root-cause group at a time.
+- Record remaining errors concisely in `.logs/current-task.md`.
+- Do not paste large TypeScript output into `.logs/`.
+- After verification, recommend `/audit-task <task-id>`.
+- Update `.logs/current-task.md` when status changes (in-progress, blocked, complete).
+
+---
+
 ## Verification
 
 After each logical fix group, rerun:

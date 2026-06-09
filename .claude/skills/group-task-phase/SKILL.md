@@ -20,6 +20,18 @@ This skill creates a plan only. Do not modify source files unless the user expli
 
 ---
 
+## Output File Rule
+
+Always write the generated plan to:
+
+```text
+.logs/phase-<phase-number>-task-groups.md
+```
+
+Do not only print the plan in chat. After writing, re-read the file, confirm the heading, confirm the checklist traceability, confirm exactly one recommended starting group, and report the file path.
+
+---
+
 ## Required Reading
 
 ```text
@@ -29,12 +41,13 @@ This skill creates a plan only. Do not modify source files unless the user expli
 4. Read README.md if relevant.
 5. Read every custom SKILL.md under:
    .claude/skills/
-6. Inspect existing source files related to the requested phase.
-7. Run:
+6. Read .logs/phase-<phase-number>-task-groups.md if it already exists.
+7. Inspect existing source files related to the requested phase.
+8. Run:
    git branch --show-current
    git status --short
    git log -1 --oneline
-8. Inspect whether external skills are already installed.
+9. Inspect whether external skills are already installed.
 ```
 
 ---

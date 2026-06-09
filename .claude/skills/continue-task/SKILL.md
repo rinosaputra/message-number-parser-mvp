@@ -31,12 +31,15 @@ Before changing files:
 4. Read README.md if relevant.
 5. Read every custom SKILL.md under:
    .claude/skills/
-6. Run:
+6. Read .logs/current-task.md when available.
+7. Read the matching .logs/phase-<number>-task-groups.md when the active task references a phase group.
+8. Read the latest matching .logs/tasks/<task-id>-audit.md when available.
+9. Run:
    git branch --show-current
    git status --short
    git diff --stat
    git log -1 --oneline
-7. Inspect whether external skills are already installed.
+10. Inspect whether external skills are already installed.
 ```
 
 Inspect changed files first.
@@ -46,11 +49,15 @@ Inspect changed files first.
 ## Resume Logic
 
 1. Determine the active logical task from:
+   - `.logs/current-task.md` when available;
    - uncommitted changes;
    - the user-provided task description;
    - current roadmap phase and its exit criteria;
    - incomplete adjacent files.
-2. Report the inferred active task briefly.
+2. If `.logs/current-task.md` is missing:
+   - inspect `git diff` and infer the likely task;
+   - report the inference clearly;
+   - create `.logs/current-task.md` only after confirming the inferred scope is grounded.
 3. Continue only that scope.
 4. Preserve user edits.
 5. Avoid broad refactors.
@@ -63,9 +70,11 @@ Inspect changed files first.
 8. Run focused verification first.
 9. Update `README.md` only when setup, route, command, or architecture changes.
 10. Update `ROADMAP.md` only after verification passes.
-11. If the active task is in the authentication phase, confirm Firebase Auth Emulator verification was performed before declaring the task complete.
-12. Do not push or merge automatically.
-13. Commit only if the user explicitly asks for a commit or if the active workflow already requires it.
+11. Update `.logs/current-task.md` after each meaningful step.
+12. If the active task is in the authentication phase, confirm Firebase Auth Emulator verification was performed before declaring the task complete.
+13. Do not push or merge automatically.
+14. Commit only if the user explicitly asks for a commit or if the active workflow already requires it.
+15. Recommend `/audit-task <task-id>` before commit.
 
 ### Trusted External Skill Dispatch
 

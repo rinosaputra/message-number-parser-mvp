@@ -43,6 +43,10 @@ ROADMAP.md
 
 Inspect changed files.
 
+When `.logs/current-task.md` is available, check whether the commit scope matches the recorded task. If the scope diverges, report it and recommend `/audit-task` before committing.
+
+When `.logs/tasks/<task-id>-audit.md` is available, verify all findings are resolved before committing.
+
 ---
 
 ## Trusted External Skill Dispatch
@@ -113,7 +117,11 @@ node_modules
 dist
 coverage
 .screenshots
+.logs/playwright
+.logs/screenshot-diffs
 ```
+
+Do not commit raw `.env` values, secrets, or large runtime logs even if they are written under `.logs/`. `.logs/` is for concise, reviewed planning and audit Markdown only.
 
 Confirm `.gitignore` protects local files.
 
@@ -216,6 +224,8 @@ git status --short
 
 Do not push.
 
+When the commit closes a logged task, append the commit hash to `.logs/session-resume.md` and mark the task done in `.logs/tasks/<task-id>-audit.md` if present. Keep these writes minimal — they are bookkeeping, not commit content.
+
 ---
 
 ## Output Format
@@ -236,4 +246,10 @@ Do not push.
 ## Remaining Uncommitted Changes
 
 - none | ...
+
+## Task Logging
+
+- `.logs/current-task.md`: updated with commit ref | not updated (no active task)
 ```
+
+When a task audit exists, update `.logs/tasks/<task-id>-audit.md` with the commit hash and the updated checklist status.
