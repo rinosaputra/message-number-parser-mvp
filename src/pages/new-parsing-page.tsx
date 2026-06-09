@@ -8,14 +8,18 @@ import { ParserSummaryGrid } from "@/features/parser/components/parser-summary-g
 import { ValidationAlert } from "@/features/parser/components/validation-alert";
 import { ParserResultView } from "@/features/parser/components/parser-result-view";
 import { useParserDraftStore } from "@/features/parser/stores/parser-draft.store";
+import { useParserDraftHydration } from "@/features/parser/hooks/use-parser-draft-hydration";
 import { parseNumberMessage } from "@/features/parser/lib/parse-number-message";
 import { SaveParsingCard } from "@/features/parsing-history/components/save-parsing-card";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 
 export function NewParsingPage() {
   const setResult = useParserDraftStore((s) => s.setResult);
   const clearDraft = useParserDraftStore((s) => s.clearDraft);
   const result = useParserDraftStore((s) => s.draft.result);
   const [isRunning, setIsRunning] = useState(false);
+  const user = useAuth()?.user ?? null;
+  useParserDraftHydration(user?.uid ?? null);
 
   const handleRun = useCallback(
     (rawInput: string) => {
