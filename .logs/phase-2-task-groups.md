@@ -6,26 +6,26 @@ Add email-and-password authentication and route protection so authenticated user
 
 ## Source Checklist Traceability
 
-| ROADMAP.md requirement | Task group | Verification |
-|---|---|---|
-| Single app-level Firebase Auth provider | Group 2 | `useAuth()` called from many components returns the same `user` reference |
-| Subscribe to `onAuthStateChanged` | Group 2 | One `onAuthStateChanged` listener mounted at app start; `unsubscribe` on unmount |
-| Auth hydration loading state | Group 2 | Reloading the app shows a loading state instead of redirect flicker |
-| Protected-route guard | Group 2 | Visiting `/dashboard` while signed out lands on `/login` |
-| Public-only-route guard | Group 2 | Visiting `/login` while signed in lands on `/dashboard` |
-| Redirect guest users to `/login` | Group 2 | Manual browser check |
-| Redirect authed users away from `/login` and `/register` | Group 2 | Manual browser check |
-| Register page | Group 3 | `createUserWithEmailAndPassword` from Auth Emulator succeeds |
-| Login page | Group 3 | `signInWithEmailAndPassword` from Auth Emulator succeeds |
-| Logout flow | Group 4 | `signOut` returns to `/login`; `queryClient.clear()` runs |
-| Remember me | Group 3 | Unchecked refresh kills session; checked refresh keeps session |
-| `browserLocalPersistence` | Group 3 | Verified via `getPersistence()` after login |
-| `browserSessionPersistence` | Group 3 | Verified via `getPersistence()` after login |
-| Friendly Firebase Auth error mapping | Group 3 | Unit test on `mapAuthError()` |
-| Clear TanStack Query cache on logout | Group 4 | Inspection: query cache empty after logout |
-| Minimal protected dashboard page | Group 4 | `/dashboard` shows authenticated email + logout |
-| Auth Emulator verification | Group 4 | Register, login, logout manually verified against Auth Emulator |
-| In-memory parser state cleanup on logout (deferred) | Recorded in Group 4 notes | Implemented in Phase 4 when draft store exists |
+| ROADMAP.md requirement                                   | Task group                | Verification                                                                     |
+| -------------------------------------------------------- | ------------------------- | -------------------------------------------------------------------------------- |
+| Single app-level Firebase Auth provider                  | Group 2                   | `useAuth()` called from many components returns the same `user` reference        |
+| Subscribe to `onAuthStateChanged`                        | Group 2                   | One `onAuthStateChanged` listener mounted at app start; `unsubscribe` on unmount |
+| Auth hydration loading state                             | Group 2                   | Reloading the app shows a loading state instead of redirect flicker              |
+| Protected-route guard                                    | Group 2                   | Visiting `/dashboard` while signed out lands on `/login`                         |
+| Public-only-route guard                                  | Group 2                   | Visiting `/login` while signed in lands on `/dashboard`                          |
+| Redirect guest users to `/login`                         | Group 2                   | Manual browser check                                                             |
+| Redirect authed users away from `/login` and `/register` | Group 2                   | Manual browser check                                                             |
+| Register page                                            | Group 3                   | `createUserWithEmailAndPassword` from Auth Emulator succeeds                     |
+| Login page                                               | Group 3                   | `signInWithEmailAndPassword` from Auth Emulator succeeds                         |
+| Logout flow                                              | Group 4                   | `signOut` returns to `/login`; `queryClient.clear()` runs                        |
+| Remember me                                              | Group 3                   | Unchecked refresh kills session; checked refresh keeps session                   |
+| `browserLocalPersistence`                                | Group 3                   | Verified via `getPersistence()` after login                                      |
+| `browserSessionPersistence`                              | Group 3                   | Verified via `getPersistence()` after login                                      |
+| Friendly Firebase Auth error mapping                     | Group 3                   | Unit test on `mapAuthError()`                                                    |
+| Clear TanStack Query cache on logout                     | Group 4                   | Inspection: query cache empty after logout                                       |
+| Minimal protected dashboard page                         | Group 4                   | `/dashboard` shows authenticated email + logout                                  |
+| Auth Emulator verification                               | Group 4                   | Register, login, logout manually verified against Auth Emulator                  |
+| In-memory parser state cleanup on logout (deferred)      | Recorded in Group 4 notes | Implemented in Phase 4 when draft store exists                                   |
 
 ## Current Repository State
 
