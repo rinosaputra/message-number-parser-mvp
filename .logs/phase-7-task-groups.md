@@ -235,6 +235,15 @@ None (verification only).
 - [ ] Verify: No raw stack traces appear in the UI.
 - [ ] Capture intentional screenshots to `.screenshots/`.
 
+> **Status (resume of Group 5):** This group is user-driven — Claude cannot
+> click through a browser on the user's behalf, start the user's Firebase
+> emulators, or capture screenshots from the user's screen. Earlier groups
+> (1, 2, 3, 4) are already committed and have passed `format`, `lint`,
+> `typecheck`, `test` (169 passed | 5 skipped), and `build`. Static and unit
+> verification is complete; the remaining checklist is for the user to run
+> locally and tick off. The recommended `npm` commands are listed verbatim
+> in the checklist above.
+
 ### Verification
 
 - [ ] Manual browser verification: passed (user-side).

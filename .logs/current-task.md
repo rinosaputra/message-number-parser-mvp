@@ -210,3 +210,10 @@
 - Stop only the verified Node.js PID started by the active task; never `taskkill /f /im node.exe`.
 - Update this file (`current-task.md`) and `ROADMAP.md` only after verification passes.
 - After committing, append the new commit hash to the **Latest completed work** block above.
+
+## Phase 7 status (resume of /continue-task 7 Group 3)
+
+- **Groups 1–4 are complete and committed.** Last commit: `f943e7e feat(dashboard): add trust badges, refine card icons, tighten spacing` (Group 2 polish; still on `dev`, not pushed).
+- **Group 5 — Manual browser verification — is user-driven.** Claude cannot start the user's Firebase emulators, register a test user through Auth Emulator, click through the Register → Login → Dashboard → New Parsing → Save → History → Detail journey, or capture the intentional screenshots. The checklist in `.logs/phase-7-task-groups.md` → "Group 5" lists the exact commands the user should run. The structural and unit verification that Claude can do (format / lint / typecheck / test / build) was already run for Groups 1–4; the 169 passing | 5 skipped tests cover routing, state, repository, and page composition, and the production build succeeds.
+- **Phase 7 is structurally complete from Claude's side.** The Phase 7 exit criteria items that depend on a live browser ("Client demo journey works end-to-end", "Main pages are responsive", "No raw stack trace appears in the UI", "UI clearly distinguishes local drafts from saved Firestore records") are still unchecked in `ROADMAP.md` because they must be confirmed by the user running the app locally.
+- **Recommended next step for the user:** tick the Group 5 checklist, capture screenshots, then mark the Phase 7 exit criteria and close the phase in `ROADMAP.md`.
