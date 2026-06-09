@@ -508,25 +508,25 @@ Implement the reusable in-browser message parser as a pure function.
 
 ## Checklist
 
-- [ ] Create parser types.
-- [ ] Add default H1 sample.
-- [ ] Implement `parseNumberMessage(rawInput)`.
-- [ ] Split code and payload only on the first `=`.
-- [ ] Split payload by newline.
-- [ ] Extract repeated groups globally per row.
-- [ ] Support quantity separators `x` and `*`.
-- [ ] Tolerate trailing punctuation.
-- [ ] Normalize dots and commas.
-- [ ] Collapse repeated separators.
-- [ ] Preserve leading-zero strings.
-- [ ] Convert only quantity to number.
-- [ ] Flatten atomic items.
-- [ ] Aggregate exact-string duplicates.
-- [ ] Preserve quantity breakdown.
-- [ ] Sort values naturally.
-- [ ] Return trace items.
-- [ ] Return clear validation errors.
-- [ ] Add focused unit tests.
+- [x] Create parser types.
+- [x] Add default H1 sample.
+- [x] Implement `parseNumberMessage(rawInput)`.
+- [x] Split code and payload only on the first `=`.
+- [x] Split payload by newline.
+- [x] Extract repeated groups globally per row.
+- [x] Support quantity separators `x` and `*`.
+- [x] Tolerate trailing punctuation.
+- [x] Normalize dots and commas.
+- [x] Collapse repeated separators.
+- [x] Preserve leading-zero strings.
+- [x] Convert only quantity to number.
+- [x] Flatten atomic items.
+- [x] Aggregate exact-string duplicates.
+- [x] Preserve quantity breakdown.
+- [x] Sort values naturally.
+- [x] Return trace items.
+- [x] Return clear validation errors.
+- [x] Add focused unit tests.
 
 ## Required Full-Sample Result
 
@@ -540,22 +540,32 @@ Total Quantity: 395
 
 ## Required Test Cases
 
-- [ ] Full H1 sample.
-- [ ] `H1=30x3` plus `30x4`.
-- [ ] Multiple groups in one row.
-- [ ] `*` separator.
-- [ ] Preserve `07`, `00`, and `03`.
-- [ ] Normalize repeated separators.
-- [ ] Reject missing `=`.
-- [ ] Reject alphabetic item.
-- [ ] Handle trailing punctuation.
-- [ ] Keep `07` and `7` separate.
+- [x] Full H1 sample.
+- [x] `H1=30x3` plus `30x4`.
+- [x] Multiple groups in one row.
+- [x] `*` separator.
+- [x] Preserve `07`, `00`, and `03`.
+- [x] Normalize repeated separators.
+- [x] Reject missing `=`.
+- [x] Reject alphabetic item.
+- [x] Handle trailing punctuation.
+- [x] Keep `07` and `7` separate.
 
 ## Exit Criteria
 
-- [ ] Parser tests pass.
-- [ ] Default sample produces expected summary.
-- [ ] Parsing logic is isolated from React UI.
+- [x] Parser tests pass.
+- [x] Default sample produces expected summary.
+- [x] Parsing logic is isolated from React UI.
+
+### Phase 3 Verification
+
+- `npm run format:check`: passed
+- `npm run lint`: passed
+- `npm run typecheck`: passed
+- `npm run test`: passed (39 tests total, 18 new parser tests in `parse-number-message.test.ts`)
+- `npm run build`: passed
+- manual browser verification: blocked in this automated environment (no dev server / browser available)
+- landed in commits `3d89921` (Group 1: scaffold) and `d4d8598` (Group 2: parser + tests)
 
 ---
 

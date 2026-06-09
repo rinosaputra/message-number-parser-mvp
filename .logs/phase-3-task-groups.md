@@ -44,12 +44,14 @@ The Phase 3 plan does not require any new external skill install during planning
 
 ## Current Repository State
 
-- Branch: `dev`, working tree clean, head `fa2d255`.
-- `src/features/parser/` does **not** exist yet — pure greenfield for the parser.
-- `vitest.config.ts` is already configured: `jsdom` env, `setupFiles: ["./src/test/setup.ts"]`, `include: ["src/**/*.{test,spec}.{ts,tsx}"]` — so any `.test.ts` next to source (including in `__TESTS__/`) runs.
-- Existing test pattern: `src/features/auth/lib/__TESTS__/auth-errors.test.ts` (mirror this layout).
-- `idb-keyval`, `zustand`, `react`, `vitest` are already installed — no new dependency is required for Phase 3.
-- Existing scripts cover `test`, `typecheck`, `lint`, `format`, `build` — no new script wiring required.
+- Branch: `dev`, working tree clean, head `c70ff27` (post-Phase 3).
+- `src/features/parser/` exists and is fully implemented. `types/`, `constants/`, `lib/`, `__TESTS__/`, plus a barrel `index.ts` that re-exports types, `DEFAULT_H1_SAMPLE`, and `parseNumberMessage`.
+- `src/features/parser/lib/__TESTS__/parse-number-message.test.ts` covers the full H1 summary and 10 focused cases (18 tests total, all passing).
+- Phase 3 implementation landed in two commits: `3d89921` (Group 1 scaffold) and `d4d8598` (Group 2 parser + tests).
+- `vitest.config.ts` was already configured before Phase 3: `jsdom` env, `setupFiles: ["./src/test/setup.ts"]`, `include: ["src/**/*.{test,spec}.{ts,tsx}"]` — `.test.ts` next to source (including in `__TESTS__/`) runs out of the box.
+- Existing test pattern: `src/features/auth/lib/__TESTS__/auth-errors.test.ts` (mirrored by parser tests).
+- `idb-keyval`, `zustand`, `react`, `vitest` are already installed — no new dependency was required for Phase 3.
+- Existing scripts cover `test`, `typecheck`, `lint`, `format`, `build` — no new script wiring was required.
 
 # Task Groups
 
@@ -71,31 +73,31 @@ Stand up the parser feature folder layout and define the public data shape that 
 
 ### Checklist
 
-- [ ] Create `src/features/parser/` with `types/`, `constants/`, `lib/`, `__TESTS__/` subfolders.
-- [ ] Define `ParserAtomicItem` (string value, preserved exactly; e.g. `"07"`).
-- [ ] Define `ParserExtractedGroup` (string value, array of breakdown items, numeric `quantity`).
-- [ ] Define `ParserTraceEntry` (one entry per row: `rowIndex`, original `rawRow`, list of groups found, optional `error` or `warning`).
-- [ ] Define `ParserSummary` (the six counts the UI will render: `code`, `sourceRows`, `extractedGroups`, `atomicItems`, `totalQuantity`, `warnings`).
-- [ ] Define `ParserValidationError` (`code`, `message` — discriminated literal strings like `"missing-equals"`, `"alphabetic-item"`).
-- [ ] Define `ParserResult` (summary, rawGroups, aggregatedRows, trace, warnings, errors).
-- [ ] Make `ParserAtomicItem` and `ParserExtractedGroup["value"]` explicitly `string` (never `number`) to enforce the leading-zero preservation contract at the type level.
-- [ ] Export `DEFAULT_H1_SAMPLE` constant containing the canonical 12-row H1 sample (so Group 2 and the future UI share one source of truth).
-- [ ] Add a tiny barrel `src/features/parser/index.ts` re-exporting types and the default sample.
-- [ ] Run `npm run typecheck` and `npm run lint` after this group; both must pass.
+- [x] Create `src/features/parser/` with `types/`, `constants/`, `lib/`, `__TESTS__/` subfolders.
+- [x] Define `ParserAtomicItem` (string value, preserved exactly; e.g. `"07"`).
+- [x] Define `ParserExtractedGroup` (string value, array of breakdown items, numeric `quantity`).
+- [x] Define `ParserTraceEntry` (one entry per row: `rowIndex`, original `rawRow`, list of groups found, optional `error` or `warning`).
+- [x] Define `ParserSummary` (the six counts the UI will render: `code`, `sourceRows`, `extractedGroups`, `atomicItems`, `totalQuantity`, `warnings`).
+- [x] Define `ParserValidationError` (`code`, `message` — discriminated literal strings like `"missing-equals"`, `"alphabetic-item"`).
+- [x] Define `ParserResult` (summary, rawGroups, aggregatedRows, trace, warnings, errors).
+- [x] Make `ParserAtomicItem` and `ParserExtractedGroup["value"]` explicitly `string` (never `number`) to enforce the leading-zero preservation contract at the type level.
+- [x] Export `DEFAULT_H1_SAMPLE` constant containing the canonical 12-row H1 sample (so Group 2 and the future UI share one source of truth).
+- [x] Add a tiny barrel `src/features/parser/index.ts` re-exporting types and the default sample.
+- [x] Run `npm run typecheck` and `npm run lint` after this group; both must pass.
 
 ### Verification
 
-- [ ] `npm run format` — passes
-- [ ] `npm run lint` — passes
-- [ ] `npm run typecheck` — passes
-- [ ] `npm run test` — passes (existing 21 tests unchanged; this group adds zero new runtime code)
+- [x] `npm run format` — passes
+- [x] `npm run lint` — passes
+- [x] `npm run typecheck` — passes
+- [x] `npm run test` — passes (existing 21 tests unchanged; this group adds zero new runtime code)
 
 ### Exit Criteria
 
-- [ ] `src/features/parser/types/parser-types.ts` exists and exports all six types.
-- [ ] `DEFAULT_H1_SAMPLE` is exported and is a non-empty string ending with the last H1 row.
-- [ ] No React, Firebase, or DOM imports inside `src/features/parser/`.
-- [ ] `npm run typecheck` and `npm run lint` pass.
+- [x] `src/features/parser/types/parser-types.ts` exists and exports all six types.
+- [x] `DEFAULT_H1_SAMPLE` is exported and is a non-empty string ending with the last H1 row.
+- [x] No React, Firebase, or DOM imports inside `src/features/parser/`.
+- [x] `npm run typecheck` and `npm run lint` pass.
 
 ### Suggested Commit
 
@@ -148,46 +150,46 @@ Rules to encode (mapped to `AGENTS.md` -> **Parser Requirements**):
 
 ### Checklist
 
-- [ ] Implement `parseNumberMessage(rawInput: string): ParserResult` in `src/features/parser/lib/parse-number-message.ts`.
-- [ ] Export it from `src/features/parser/index.ts`.
-- [ ] Keep the implementation side-effect-free; no module-level mutable state, no `Date.now`, no `Math.random`.
-- [ ] Add the **full H1 sample** test in `parse-number-message.test.ts` asserting the exact summary:
+- [x] Implement `parseNumberMessage(rawInput: string): ParserResult` in `src/features/parser/lib/parse-number-message.ts`.
+- [x] Export it from `src/features/parser/index.ts`.
+- [x] Keep the implementation side-effect-free; no module-level mutable state, no `Date.now`, no `Math.random`.
+- [x] Add the **full H1 sample** test in `parse-number-message.test.ts` asserting the exact summary:
   - `code === "H1"`
   - `summary.sourceRows === 12`
   - `summary.extractedGroups === 13`
   - `summary.atomicItems === 93`
   - `summary.totalQuantity === 395`
-- [ ] Add focused tests for each of the 10 required cases:
-  - [ ] `H1=30x3` followed by `30x4` aggregates to quantity `7` for value `30` (and verifies the breakdown is `[3, 4]`).
-  - [ ] Multiple groups in one row (e.g. `H1=30x3 40x2` yields two groups in a single trace row).
-  - [ ] `*` separator produces the same result as `x` for equivalent input.
-  - [ ] Leading-zero preservation: input containing `07`, `00`, `03` keeps those exact strings in `aggregatedRows` and trace.
-  - [ ] Normalize repeated separators: a token like `1,,2` or `1..2` is collapsed to a stable form and the row still parses.
-  - [ ] Missing `=` produces a `missing-equals` validation error and an empty summary.
-  - [ ] Alphabetic item (e.g. `H1=abc x 3`) is rejected with an `alphabetic-item` validation error and the offending row is excluded from `aggregatedRows`.
-  - [ ] Trailing punctuation: `H1=30x3.` and `H1=30x3,` both parse to quantity `3` for value `30`.
-  - [ ] `07` and `7` remain separate aggregated rows (exact-string grouping).
-- [ ] Add an `aggregatedRows` order assertion: after parsing, rows are returned in natural sort order (e.g. `1, 2, 07, 10` — not lexicographic).
-- [ ] Add a `trace` shape assertion: the trace array length equals `sourceRows`, and each entry exposes the original `rawRow` string.
-- [ ] Add a `warnings` assertion for the H1 sample (the canonical sample should produce zero warnings and zero errors).
+- [x] Add focused tests for each of the 10 required cases:
+  - [x] `H1=30x3` followed by `30x4` aggregates to quantity `7` for value `30` (and verifies the breakdown is `[3, 4]`).
+  - [x] Multiple groups in one row (e.g. `H1=30x3 40x2` yields two groups in a single trace row).
+  - [x] `*` separator produces the same result as `x` for equivalent input.
+  - [x] Leading-zero preservation: input containing `07`, `00`, `03` keeps those exact strings in `aggregatedRows` and trace.
+  - [x] Normalize repeated separators: a token like `1,,2` or `1..2` is collapsed to a stable form and the row still parses.
+  - [x] Missing `=` produces a `missing-equals` validation error and an empty summary.
+  - [x] Alphabetic item (e.g. `H1=abc x 3`) is rejected with an `alphabetic-item` validation error and the offending row is excluded from `aggregatedRows`.
+  - [x] Trailing punctuation: `H1=30x3.` and `H1=30x3,` both parse to quantity `3` for value `30`.
+  - [x] `07` and `7` remain separate aggregated rows (exact-string grouping).
+- [x] Add an `aggregatedRows` order assertion: after parsing, rows are returned in natural sort order (e.g. `1, 2, 07, 10` — not lexicographic).
+- [x] Add a `trace` shape assertion: the trace array length equals `sourceRows`, and each entry exposes the original `rawRow` string.
+- [x] Add a `warnings` assertion for the H1 sample (the canonical sample should produce zero warnings and zero errors).
 
 ### Verification
 
-- [ ] `npm run test -- src/features/parser/lib/__TESTS__/parse-number-message.test.ts` — passes (focused)
-- [ ] `npm run format` — passes
-- [ ] `npm run lint` — passes
-- [ ] `npm run typecheck` — passes
-- [ ] `npm run test` — passes for the full suite (existing 21 + new parser tests, ≥ 10 new)
-- [ ] `npm run build` — passes
-- [ ] Confirm via `git grep -l "react" src/features/parser/` that no React import leaked into the parser.
+- [x] `npm run test -- src/features/parser/lib/__TESTS__/parse-number-message.test.ts` — passes (focused, 18 tests)
+- [x] `npm run format` — passes
+- [x] `npm run lint` — passes
+- [x] `npm run typecheck` — passes
+- [x] `npm run test` — passes for the full suite (existing 21 + new parser tests, 39 total)
+- [x] `npm run build` — passes
+- [x] Confirm via `git grep -l "react" src/features/parser/` that no React import leaked into the parser.
 
 ### Exit Criteria
 
-- [ ] All required test cases pass.
-- [ ] Default H1 sample produces the exact expected summary.
-- [ ] `src/features/parser/lib/parse-number-message.ts` is a pure function — no React, Firebase, DOM, or network imports.
-- [ ] `npm run format`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` all pass.
-- [ ] No `userId` or Firestore fields are introduced in this phase (those belong to Phase 6).
+- [x] All required test cases pass.
+- [x] Default H1 sample produces the exact expected summary.
+- [x] `src/features/parser/lib/parse-number-message.ts` is a pure function — no React, Firebase, DOM, or network imports.
+- [x] `npm run format`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` all pass.
+- [x] No `userId` or Firestore fields are introduced in this phase (those belong to Phase 6).
 
 ### Suggested Commit
 
