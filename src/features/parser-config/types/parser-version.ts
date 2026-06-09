@@ -69,6 +69,7 @@ export interface ParserVersionInput {
 export type ParserVersionPublishedSnapshot = ParserVersionDocument & {
   lifecycle: "published";
   publishedAt: Timestamp;
+  id: string;
 };
 
 /** A `ParserVersionDocument` with the document id attached. */
