@@ -17,7 +17,9 @@ export function LoginPage() {
             M
           </div>
           <div className="space-y-1.5">
-            <CardTitle className="text-2xl leading-tight">Sign in to Message Number Parser</CardTitle>
+            <CardTitle className="text-2xl leading-tight">
+              Sign in to Message Number Parser
+            </CardTitle>
             <CardDescription className="text-base">
               Parse messages locally. Save results to your private history.
             </CardDescription>

@@ -9,6 +9,7 @@ import { ValidationAlert } from "@/features/parser/components/validation-alert";
 import { ParserResultView } from "@/features/parser/components/parser-result-view";
 import { useParserDraftStore } from "@/features/parser/stores/parser-draft.store";
 import { parseNumberMessage } from "@/features/parser/lib/parse-number-message";
+import { SaveParsingCard } from "@/features/parsing-history/components/save-parsing-card";
 
 export function NewParsingPage() {
   const setResult = useParserDraftStore((s) => s.setResult);
@@ -52,6 +53,7 @@ export function NewParsingPage() {
             <ParserInputCard onRun={handleRun} isRunning={isRunning} />
             {result && <ValidationAlert errors={result.errors} />}
             {result && <ParserSummaryGrid result={result} />}
+            <SaveParsingCard />
           </div>
           <div className="flex flex-col">
             {result ? (
