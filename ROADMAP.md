@@ -388,24 +388,24 @@ Pre-install the complete shadcn/ui component library under `src/components/ui/` 
 
 The following **previously unapproved** dependencies were added implicitly by `shadcn add` and explicitly accepted in this commit. They are now part of the approved baseline for the project:
 
-| Package | Purpose |
-| --- | --- |
-| `@radix-ui/react-slot` | Radix Slot primitive (used by Button + asChild) |
-| `radix-ui` | Consolidated Radix package (the rest of the Radix primitives) |
-| `@base-ui/react` | Required by the `combobox` shadcn component (Base UI is the upstream for the new shadcn combobox) |
-| `cmdk` | Command menu primitive (used by `command` component) |
-| `date-fns` | Date utilities (used by `calendar` + `react-day-picker`) |
-| `embla-carousel-react` | Carousel engine (used by `carousel` component) |
-| `@hookform/resolvers` | Resolver bridge for `react-hook-form` + zod/yup |
-| `react-hook-form` | Form state library (used by `form` component) |
-| `react-day-picker` | Date picker primitive (used by `calendar` component) |
-| `input-otp` | One-time-password input (used by `input-otp` component) |
-| `next-themes` | Theme provider (used by `sonner` toast theming) |
-| `react-resizable-panels` | Resizable panel groups (used by `resizable` component) |
-| `recharts` | Chart library (used by `chart` component) |
-| `sonner` | Toast notifications |
-| `vaul` | Drawer primitive |
-| `zod` | Schema validation (used by `form` component) |
+| Package                  | Purpose                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------- |
+| `@radix-ui/react-slot`   | Radix Slot primitive (used by Button + asChild)                                                   |
+| `radix-ui`               | Consolidated Radix package (the rest of the Radix primitives)                                     |
+| `@base-ui/react`         | Required by the `combobox` shadcn component (Base UI is the upstream for the new shadcn combobox) |
+| `cmdk`                   | Command menu primitive (used by `command` component)                                              |
+| `date-fns`               | Date utilities (used by `calendar` + `react-day-picker`)                                          |
+| `embla-carousel-react`   | Carousel engine (used by `carousel` component)                                                    |
+| `@hookform/resolvers`    | Resolver bridge for `react-hook-form` + zod/yup                                                   |
+| `react-hook-form`        | Form state library (used by `form` component)                                                     |
+| `react-day-picker`       | Date picker primitive (used by `calendar` component)                                              |
+| `input-otp`              | One-time-password input (used by `input-otp` component)                                           |
+| `next-themes`            | Theme provider (used by `sonner` toast theming)                                                   |
+| `react-resizable-panels` | Resizable panel groups (used by `resizable` component)                                            |
+| `recharts`               | Chart library (used by `chart` component)                                                         |
+| `sonner`                 | Toast notifications                                                                               |
+| `vaul`                   | Drawer primitive                                                                                  |
+| `zod`                    | Schema validation (used by `form` component)                                                      |
 
 ## Exit Criteria
 
@@ -424,6 +424,79 @@ The following **previously unapproved** dependencies were added implicitly by `s
 - `npm run test`: passed (21 tests)
 - `npm run build`: passed
 - manual browser verification: not applicable — the new components are not yet imported by any route, so there is no UI surface to visually verify beyond the existing routes.
+
+---
+
+# Phase 2.7 — Claude Theme Migration (shadcnstudio)
+
+## Goal
+
+Migrate the visual theme of the standalone **Message Number Parser MVP** to the **Claude** theme published on shadcnstudio (registry URL `https://shadcnstudio.com/r/themes/claude.json`). Apply only token and typography changes; do not replace shadcn primitive internals.
+
+This is a non-architectural visual baseline change. It does not advance the parser product journey. It runs on its own branch (`feat/claude-theme`) and is verified independently before merge.
+
+## Source
+
+- **Registry URL**: <https://shadcnstudio.com/r/themes/claude.json>
+- **Style**: `radix-mira`
+- **Icon library**: `phosphor`
+- **Typography**: Geist (heading), Source Serif 4 (body), JetBrains Mono (code)
+
+## Scope of change
+
+```text
+src/index.css        # CSS variable tokens (light + dark), shadow tokens, typography rules
+components.json      # style -> radix-mira, iconLibrary -> phosphor
+package.json         # +@phosphor-icons/react, +@fontsource/source-serif-4, +@fontsource/jetbrains-mono
+```
+
+## Out of scope (deferred)
+
+- Replacing `lucide-react` imports inside `src/components/ui/*.tsx` shadcn primitives (22 files). These are shadcn internal and will be re-overwritten on the next `shadcn add`. The Claude theme ships phosphor as a preference; shadcn primitives keep lucide until a future UI phase migrates app-level icons intentionally.
+- Removing the previous neutral/Geist-only tokens. The new tokens replace them at the `:root` / `.dark` level. Geist remains the registered heading font via the @fontsource-variable import.
+
+## Dependency Approvals (recorded)
+
+The following **previously unapproved** dependencies were added in this phase:
+
+| Package                      | Purpose                                            |
+| ---------------------------- | -------------------------------------------------- |
+| `@phosphor-icons/react`      | Phosphor React icon library (Claude theme default) |
+| `@fontsource/source-serif-4` | Self-hosted Source Serif 4 (Claude body font)      |
+| `@fontsource/jetbrains-mono` | Self-hosted JetBrains Mono (Claude mono font)      |
+
+## Checklist
+
+- [x] Create branch `feat/claude-theme` from `dev`.
+- [x] Capture Claude registry JSON via `curl`.
+- [x] Install `@phosphor-icons/react`, `@fontsource/source-serif-4`, `@fontsource/jetbrains-mono`.
+- [x] Update `components.json` to `radix-mira` + `phosphor`.
+- [x] Replace `:root` and `.dark` CSS variable tokens with Claude tokens.
+- [x] Add `--shadow-*` token block and map into `@theme inline`.
+- [x] Add `--font-heading`, `--font-body`, `--font-mono` to `@theme inline`.
+- [x] Add `h1`–`h6` typography rules from Claude theme.
+- [x] Apply body font to `body`, mono font to `code`/`pre`.
+- [x] Verify build, lint, typecheck, test.
+
+## Exit Criteria
+
+- [x] `npm run format` passes.
+- [x] `npm run lint` passes.
+- [x] `npm run typecheck` passes.
+- [x] `npm run test` passes (21 tests).
+- [x] `npm run build` succeeds; the three font files and the new CSS are emitted under `dist/assets/`.
+- [x] `components.json` reads `radix-mira` and `phosphor`.
+- [x] No shadcn primitive in `src/components/ui/*.tsx` was modified.
+- [ ] Manual browser verification: pending on the user's machine (Java / dev server not started in this automated environment). Visual spot check of `/login` and `/dashboard` to confirm the orange primary and Source Serif body are rendered.
+
+### Phase 2.7 Verification
+
+- `npm run format`: passed
+- `npm run lint`: passed
+- `npm run typecheck`: passed
+- `npm run test`: passed (21 tests)
+- `npm run build`: passed
+- manual browser verification: blocked in this automated environment
 
 ---
 
