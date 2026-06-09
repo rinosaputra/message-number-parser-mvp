@@ -127,4 +127,4 @@ The app validates required env vars before Firebase initialization and surfaces 
 
 ## Status
 
-Active phase: **Phase 0 — Repository Foundation** (see [`ROADMAP.md`](ROADMAP.md)). Phases 1-7 are not started.
+Active phase: **Phase 1 — Firebase Baseline** (see [`ROADMAP.md`](ROADMAP.md)).

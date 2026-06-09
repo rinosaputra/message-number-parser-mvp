@@ -125,23 +125,32 @@ Configure Firebase initialization, environment validation, and secure Firestore 
 
 ## Checklist
 
-- [ ] Add Firebase SDK.
-- [ ] Create Firebase initialization helper.
-- [ ] Validate required Vite Firebase environment variables.
-- [ ] Create Firebase Auth export.
-- [ ] Create Firestore export.
-- [ ] Create `firestore.rules`.
-- [ ] Restrict `parsingRecords` by authenticated `userId`.
-- [ ] Document Firebase Console setup in `README.md`.
-- [ ] Document how to publish Firestore Security Rules.
-- [ ] Document that Firestore persistent offline cache is deferred.
+- [x] Add Firebase SDK.
+- [x] Create Firebase initialization helper.
+- [x] Validate required Vite Firebase environment variables.
+- [x] Create Firebase Auth export.
+- [x] Create Firestore export.
+- [x] Create `firestore.rules`.
+- [x] Restrict `parsingRecords` by authenticated `userId`.
+- [x] Document Firebase Console setup in `README.md`.
+- [x] Document how to publish Firestore Security Rules.
+- [x] Document that Firestore persistent offline cache is deferred.
 
 ## Exit Criteria
 
-- [ ] Build succeeds without hardcoded credentials.
-- [ ] Firebase setup steps are documented.
-- [ ] Firestore rules prevent public read/write access.
-- [ ] Missing environment variables produce developer-friendly errors.
+- [x] Build succeeds without hardcoded credentials.
+- [x] Firebase setup steps are documented.
+- [x] Firestore rules prevent public read/write access.
+- [x] Missing environment variables produce developer-friendly errors.
+
+### Phase 1 Verification
+
+- `npm run format:check`: passed
+- `npm run lint`: passed
+- `npm run typecheck`: passed
+- `npm run test`: passed (10 tests)
+- `npm run build`: passed
+- manual Firebase verification: blocked (no `.env.local` / Firebase project in this environment)
 
 ---
 
