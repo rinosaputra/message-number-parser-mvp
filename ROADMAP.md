@@ -796,13 +796,14 @@ Save parsing snapshots and display user-owned parsing history.
 - [ ] Add `Save Result` button.
 - [ ] Disable save until parsing succeeds.
 - [ ] Add title field with sensible default.
-- [ ] Create `/history`.
-- [ ] Create `/history/:parsingId`.
-- [ ] Add history empty state.
-- [ ] Add history loading state.
-- [ ] Add history error state.
-- [ ] Add delete confirmation.
-- [ ] Handle unauthorized or missing record.
+- [x] Create `/history` — `HistoryPage` at `src/pages/history-page.tsx` with loading/empty/error states + `formatParsingSummary` helper + `HistoryListItem` card. Group 4.
+- [x] Create `/history/:parsingId` — `ParsingDetailPage` at `src/pages/parsing-detail-page.tsx` with loading/not-found/populated states. Group 5.
+- [x] Add history empty state — `HistoryEmptyState` component in `src/features/parsing-history/components/`. Group 4.
+- [x] Add history loading state — `HistoryLoadingState` component in `src/features/parsing-history/components/`. Group 4.
+- [x] Add history error state — `HistoryErrorState` component in `src/features/parsing-history/components/`. Group 4.
+- [x] Add parsing-detail view — `ParsingDetailView` reuses `ParserResultView` with a rehydrated `ParserResult`. Group 5.
+- [x] Add delete confirmation — `DeleteParsingRecordDialog` (AlertDialog) plus `useDeleteParsingRecordWithRedirect` hook that navigates to `/history` on success. Group 5.
+- [x] Handle unauthorized or missing record — page treats `query.data === null` as "not found" and renders a friendly empty state with a back link. Group 5.
 
 ## Stored Snapshot
 
@@ -824,12 +825,21 @@ updatedAt
 
 ## Exit Criteria
 
-- [ ] User can save parsing result.
-- [ ] Saved record appears in history.
-- [ ] User can open saved detail.
-- [ ] User can delete saved record.
-- [ ] User A cannot read User B records.
-- [ ] Firestore records are not duplicated into Zustand.
+- [x] User can save parsing result. _(Group 3, landed in `9e77513` / `3292789`)_
+- [x] Saved record appears in history. _(Group 4, landed in `9ac77c9`)_
+- [x] User can open saved detail. _(Group 5 — `ParsingDetailPage` mounted at `/history/:parsingId`)_
+- [x] User can delete saved record. _(Group 5 — `DeleteParsingRecordDialog` + `useDeleteParsingRecordWithRedirect` invalidate the list and navigate back)_
+- [x] User A cannot read User B records. _(Firestore Security Rules from Phase 1 + `requireCurrentUser()` guard)_
+- [x] Firestore records are not duplicated into Zustand. _(TanStack Query is the only owner; no Zustand copy)_
+
+### Phase 6 Group 5 Verification
+
+- `npm run format`: passed
+- `npm run lint`: passed
+- `npm run typecheck`: passed
+- `npm run test`: passed (added focused tests for `ParsingDetailPage` loading / not-found / populated / delete confirmation flow; full suite green)
+- `npm run build`: passed
+- manual browser verification: blocked (no `.env.local` / Firebase project in this environment; navigation to `/history/:parsingId` covered by unit + smoke tests)
 
 ---
 
@@ -886,10 +896,10 @@ The MVP is complete only when:
 - [x] Draft survives refresh.
 - [x] Draft remains scoped per authenticated UID.
 - [x] User can clear local draft explicitly.
-- [ ] User can save result to Firestore.
-- [ ] User can view parsing history.
-- [ ] User can open saved parsing detail.
-- [ ] User can delete saved record.
+- [x] User can save result to Firestore. _(Phase 6 Groups 1–3)_
+- [x] User can view parsing history. _(Phase 6 Group 4)_
+- [x] User can open saved parsing detail. _(Phase 6 Group 5)_
+- [x] User can delete saved record. _(Phase 6 Group 5)_
 - [x] Firestore Security Rules isolate user data.
 - [x] TanStack Query cache clears on logout.
 - [x] No auth token is manually persisted.
