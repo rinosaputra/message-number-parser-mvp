@@ -746,47 +746,40 @@ Extend parser-version output configuration with an equivalent structure:
 ```ts
 type OutputConfiguration = {
   table: {
-    columns: TableColumnConfiguration[]
-    defaultSort?: TableSortConfiguration[]
-    density?: "compact" | "comfortable"
-    showRowNumber?: boolean
-  }
-  summaryCards?: SummaryCardConfiguration[]
-}
+    columns: TableColumnConfiguration[];
+    defaultSort?: TableSortConfiguration[];
+    density?: "compact" | "comfortable";
+    showRowNumber?: boolean;
+  };
+  summaryCards?: SummaryCardConfiguration[];
+};
 ```
 
 Use equivalent table-column fields:
 
 ```ts
 type TableColumnConfiguration = {
-  id: string
-  sourcePath: string
-  label: string
-  type:
-    | "text"
-    | "number"
-    | "badge"
-    | "badgeList"
-    | "boolean"
-    | "date"
-    | "json"
-  alignment?: "left" | "center" | "right"
-  width?: number
-  hidden?: boolean
-  sortable?: boolean
-  mobileHidden?: boolean
-}
+  id: string;
+  sourcePath: string;
+  label: string;
+  type: "text" | "number" | "badge" | "badgeList" | "boolean" | "date" | "json";
+  alignment?: "left" | "center" | "right";
+  width?: number;
+  hidden?: boolean;
+  sortable?: boolean;
+  mobileHidden?: boolean;
+};
 ```
 
 Use equivalent summary-card fields:
 
 ```ts
 type SummaryCardConfiguration = {
-  id: string
-  label: string
-  sourcePath: string
-  aggregation?: "count" | "sum" | "min" | "max" | "average"
-}
+  id: string;
+  label: string;
+  sourcePath: string;
+  aggregation?: "count" | "sum" | "min" | "max" | "average";
+};
 ```
 
 ## Checklist
@@ -994,19 +987,19 @@ Use an equivalent structure:
 
 ```ts
 type RuntimeParameterConfiguration = {
-  id: string
-  label: string
-  type: "text" | "number" | "boolean"
-  required: boolean
-  placeholder?: string
+  id: string;
+  label: string;
+  type: "text" | "number" | "boolean";
+  required: boolean;
+  placeholder?: string;
   validation?: {
-    minLength?: number
-    maxLength?: number
-    pattern?: string
-    min?: number
-    max?: number
-  }
-}
+    minLength?: number;
+    maxLength?: number;
+    pattern?: string;
+    min?: number;
+    max?: number;
+  };
+};
 ```
 
 Example:
@@ -1023,7 +1016,7 @@ const winningVoucherParameter = {
     maxLength: 4,
     pattern: "^[0-9]{4}$",
   },
-}
+};
 ```
 
 ## Calculated Column Contract
@@ -1032,11 +1025,11 @@ Use an equivalent structure:
 
 ```ts
 type CalculatedColumnConfiguration = {
-  id: string
-  label: string
-  type: "text" | "number" | "boolean"
-  expression: FormulaExpression
-}
+  id: string;
+  label: string;
+  type: "text" | "number" | "boolean";
+  expression: FormulaExpression;
+};
 ```
 
 Represent formulas as safe declarative trees.
@@ -1046,17 +1039,17 @@ Use equivalent source references:
 ```ts
 type FormulaValueReference =
   | {
-      source: "row"
-      path: string
+      source: "row";
+      path: string;
     }
   | {
-      source: "parameter"
-      path: string
+      source: "parameter";
+      path: string;
     }
   | {
-      source: "literal"
-      value: string | number | boolean | null
-    }
+      source: "literal";
+      value: string | number | boolean | null;
+    };
 ```
 
 Use equivalent allowlisted operators for the first version:
