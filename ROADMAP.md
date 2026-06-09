@@ -222,42 +222,56 @@ Provide a safe local Firebase development environment using Firebase Authenticat
 
 ## Goal
 
-Add email-and-password authentication and route protection.
+Add email-and-password authentication and route protection through a single application-level Firebase Auth subscription, with route guards, Remember-me persistence, friendly errors, and TanStack Query cache cleanup on logout.
 
 ## Checklist
 
-- [ ] Create register page.
-- [ ] Create login page.
-- [ ] Create logout action.
-- [ ] Add auth-state hook using `onAuthStateChanged`.
+- [ ] Add a single app-level Firebase Auth provider.
+- [ ] Subscribe to `onAuthStateChanged` exactly once at the provider level.
 - [ ] Add auth hydration loading state.
-- [ ] Add protected-route component.
+- [ ] Add protected-route guard.
+- [ ] Add public-only-route guard.
 - [ ] Redirect guest users to `/login`.
 - [ ] Redirect authenticated users away from `/login` and `/register`.
+- [ ] Add register page.
+- [ ] Add login page.
+- [ ] Add logout flow.
 - [ ] Add `Remember me` checkbox.
 - [ ] Use `browserLocalPersistence` when checked.
 - [ ] Use `browserSessionPersistence` when unchecked.
-- [ ] Add friendly auth error messages.
+- [ ] Call `setPersistence` before `signInWithEmailAndPassword`.
+- [ ] Add friendly Firebase Auth error mapping.
+- [ ] Add a pure `mapAuthError()` function with focused tests.
 - [ ] Clear TanStack Query cache on logout.
-- [ ] Clear in-memory parser state on logout.
-- [ ] Keep IndexedDB draft on logout unless explicitly cleared.
+- [ ] Create minimal protected dashboard page.
+- [ ] Document Phase 2 routes and Auth Emulator verification in `README.md`.
+- [ ] Verify auth flows against Firebase Auth Emulator.
+
+## Deferred to Phase 4
+
+- Clear in-memory parser state on logout once the parser-draft store exists.
+- Keep IndexedDB draft on logout unless explicitly cleared (this is a Phase 4 integration requirement, not Phase 2).
 
 ## Routes
 
 ```text
-/login
-/register
-/dashboard
+/login          public-only
+/register       public-only
+/dashboard      protected
+/               -> /dashboard if authed, /login if not
 ```
 
 ## Exit Criteria
 
-- [ ] User can register.
-- [ ] User can login.
+- [ ] User can register through Firebase Auth Emulator.
+- [ ] User can login through Firebase Auth Emulator.
 - [ ] User can logout.
-- [ ] Protected routes redirect guests.
-- [ ] Remember-me behavior works correctly.
-- [ ] No auth token is manually persisted by application code.
+- [ ] Guest users cannot access `/dashboard`.
+- [ ] Authenticated users do not remain on `/login` or `/register`.
+- [ ] Remember-me persistence behavior is correct across browser restart.
+- [ ] TanStack Query cache clears on logout.
+- [ ] No authentication token is manually persisted by application code.
+- [ ] Only one `onAuthStateChanged` listener is active at runtime.
 
 ---
 

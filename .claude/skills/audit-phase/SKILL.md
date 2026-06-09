@@ -128,6 +128,25 @@ When checking TanStack Query and Zustand boundaries, confirm:
 - no auth tokens are manually written to localStorage, sessionStorage, IndexedDB, Zustand, or cookies.
 ```
 
+When checking the authentication phase, confirm:
+
+```text
+- one app-level Firebase Auth subscription (single onAuthStateChanged listener);
+- no repeated listener per protected or public-only route;
+- protected route redirects guests to /login;
+- public-only route redirects authenticated users to /dashboard;
+- Remember me checkbox is present and wired to setPersistence;
+- setPersistence is called BEFORE signInWithEmailAndPassword;
+- browserLocalPersistence is used when Remember me is checked;
+- browserSessionPersistence is used when Remember me is unchecked;
+- friendly auth error mapping is in place with focused tests;
+- signOut is invoked from the logout flow;
+- queryClient.clear() runs after a successful signOut;
+- no Firebase auth token, refresh token, or Firebase user object is manually persisted to localStorage, sessionStorage, IndexedDB, Zustand, or cookies;
+- the in-memory parser-draft cleanup is either wired to signOut OR explicitly recorded as a deferred integration requirement for the parser-draft-store phase;
+- auth flows are verified against the Firebase Auth Emulator.
+```
+
 When checking parser behavior, confirm tests include:
 
 ```text

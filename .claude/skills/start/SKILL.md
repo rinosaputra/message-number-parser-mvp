@@ -134,6 +134,10 @@ npm run build
 
 Use only applicable commands.
 
+If the phase involves authentication, verify the auth flow against the Firebase Auth Emulator before marking verification complete.
+
+Do not push or merge automatically.
+
 ---
 
 ## Output Format
@@ -160,5 +164,3 @@ Use only applicable commands.
 
 - Exactly one small task.
 ```
-
-Do not push or merge automatically.

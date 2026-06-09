@@ -243,6 +243,23 @@ Use these boundaries strictly:
 
 ---
 
+## Authentication Architecture Rules
+
+- Use Firebase Authentication for user identity and session persistence.
+- Subscribe to `onAuthStateChanged` exactly once at the application-provider level.
+- Expose auth state through a single shared `AuthProvider` and `useAuth()` hook.
+- Do not create repeated Firebase auth listeners per route or per page.
+- Use `browserLocalPersistence` only when the user enables `Remember me`.
+- Use `browserSessionPersistence` when `Remember me` is disabled.
+- Call `setPersistence` before `signInWithEmailAndPassword`.
+- Do not store Firebase auth tokens, refresh tokens, passwords, or Firebase user objects manually in cookies, `localStorage`, `sessionStorage`, IndexedDB, or Zustand.
+- Clear TanStack Query cache after `signOut`.
+- Clear in-memory parser state after `signOut` once the parser-draft store exists (Phase 4 integration requirement).
+- Keep local IndexedDB parser drafts across logout unless the user explicitly clears them.
+- Verify development auth flows against Firebase Auth Emulator.
+
+---
+
 ## Cookie and Session Rules
 
 Do not introduce manual authentication cookies in the MVP.

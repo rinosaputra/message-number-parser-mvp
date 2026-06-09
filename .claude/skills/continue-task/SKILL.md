@@ -45,7 +45,7 @@ Inspect changed files first.
 1. Determine the active logical task from:
    - uncommitted changes;
    - the user-provided task description;
-   - current roadmap phase;
+   - current roadmap phase and its exit criteria;
    - incomplete adjacent files.
 2. Report the inferred active task briefly.
 3. Continue only that scope.
@@ -60,8 +60,9 @@ Inspect changed files first.
 8. Run focused verification first.
 9. Update `README.md` only when setup, route, command, or architecture changes.
 10. Update `ROADMAP.md` only after verification passes.
-11. Do not push or merge automatically.
-12. Commit only if the user explicitly asks for a commit or if the active workflow already requires it.
+11. If the active task is in the authentication phase, confirm Firebase Auth Emulator verification was performed before declaring the task complete.
+12. Do not push or merge automatically.
+13. Commit only if the user explicitly asks for a commit or if the active workflow already requires it.
 
 ---
 

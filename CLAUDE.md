@@ -56,6 +56,35 @@ Full **deferred** list and **dependency rule** in `AGENTS.md`. Adding any unappr
 
 **Never** persist auth tokens, passwords, refresh tokens, or Firebase user objects in Zustand / IndexedDB / localStorage / cookies. **Never** duplicate Firestore records into Zustand. Clear TanStack Query cache on logout. Drafts persist across logout — only explicit user action clears them.
 
+### Authentication Flow
+
+One app-level `AuthProvider` with a single `onAuthStateChanged` subscription.
+
+```text
+onAuthStateChanged
+  -> AuthProvider
+  -> useAuth()  { user, isLoading, isAuthenticated, error }
+  -> ProtectedRoute or PublicOnlyRoute
+```
+
+Login:
+
+```text
+Remember me checked     -> browserLocalPersistence
+Remember me unchecked   -> browserSessionPersistence
+```
+
+Logout:
+
+```text
+signOut()
+-> queryClient.clear()
+-> clear in-memory parser state when available
+-> redirect /login
+```
+
+Never persist auth tokens manually. Verify auth flows using Firebase Auth Emulator during development.
+
 ### Target Source Layout
 
 ```text

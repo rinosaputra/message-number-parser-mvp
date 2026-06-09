@@ -25,7 +25,7 @@ This skill creates a plan only. Do not modify source files unless the user expli
 ```text
 1. Read AGENTS.md.
 2. Read CLAUDE.md.
-3. Read ROADMAP.md.
+3. Read ROADMAP.md — read the COMPLETE requested phase, including checklist AND exit criteria.
 4. Read README.md if relevant.
 5. Inspect existing source files related to the requested phase.
 6. Run:
@@ -33,6 +33,17 @@ This skill creates a plan only. Do not modify source files unless the user expli
    git status --short
    git log -1 --oneline
 ```
+
+---
+
+## Traceability Requirement
+
+Every generated plan MUST include a **Source Checklist Traceability** table that maps each item in the ROADMAP.md checklist and exit criteria to exactly one of:
+
+- one specific task group, with a short verification note;
+- "deferred to Phase N" with a one-line reason.
+
+If a roadmap item cannot be mapped, do not silently drop it. Either create a group for it, mark it deferred, or report it to the user before producing the plan.
 
 ---
 
@@ -45,9 +56,23 @@ Create groups that:
 - minimize overlapping file edits;
 - respect dependency order;
 - separate setup, domain logic, UI, tests, and docs where helpful;
-- avoid deferred scope;
+- avoid deferred scope (mark deferred items explicitly in the traceability table);
 - identify safe parallel read-only audits;
 - keep mutable operations sequential.
+
+Each group MUST contain:
+
+```text
+### Purpose
+### Depends On
+### Files Likely Touched
+### Checklist             (use - [ ] checkbox syntax)
+### Verification          (use - [ ] checkbox syntax)
+### Exit Criteria         (use - [ ] checkbox syntax)
+### Suggested Commit
+```
+
+Numbered implementation steps are allowed as guidance inside a group, but they MUST NOT replace the checkbox-based Checklist, Verification, and Exit Criteria as the progress tracker.
 
 Use maximum safe parallel execution only for independent work.
 
@@ -74,6 +99,18 @@ shared store edits
 Git operations
 dev server on same port
 ```
+
+---
+
+## Premature Work
+
+Identify and exclude work that belongs to later phases. For example:
+
+- Do not create a parser-draft store in an authentication phase.
+- Do not introduce a parsing-history repository in a UI phase.
+- Do not create parsing routes or history pages in a router-bootstrap phase.
+
+If a group would need a later-phase component only to clean it up, record the integration requirement as a deferred note instead of implementing the later component early.
 
 ---
 
@@ -107,6 +144,35 @@ unless explicitly requested.
 
 ---
 
+## Authentication-Specific Grouping Rules
+
+When the requested phase is the authentication phase (Phase 2) or contains auth-flow work, every group MUST explicitly check for:
+
+```text
+auth hydration loading state
+single app-level onAuthStateChanged subscription
+protected-route guard
+public-only-route guard
+Remember me checkbox wired to setPersistence
+browserLocalPersistence when Remember me is checked
+browserSessionPersistence when Remember me is unchecked
+setPersistence called BEFORE signIn
+friendly auth error mapping with focused tests
+signOut + queryClient.clear() boundary
+no manual Firebase token persistence
+Firebase Auth Emulator verification
+```
+
+If a group is responsible for a logout boundary, it MUST include the deferred parser-draft-cleanup note when that store does not yet exist.
+
+---
+
+## Completion Rule
+
+Do not mark the entire phase complete merely because every generated group ran. After the user finishes the last group, they (or a follow-up audit) must confirm every exit criterion in the ROADMAP.md phase is satisfied.
+
+---
+
 ## Output Format
 
 ```md
@@ -116,41 +182,58 @@ unless explicitly requested.
 
 - ...
 
+## Source Checklist Traceability
+
+| ROADMAP.md requirement | Task group | Verification |
+|---|---|---|
+
 ## Current Repository State
 
 - ...
 
-## Task Groups
+# Task Groups
 
-### Group 1 — <title>
+## Group 1 — <title>
 
-**Purpose**
-- ...
+### Purpose
 
-**Depends on**
-- none | Group N
-
-**Files likely touched**
-- ...
-
-**Implementation**
-- ...
-
-**Verification**
-- ...
-
-**Suggested commit**
-- `type(scope): message`
-
-### Group 2 — <title>
 ...
 
-## Parallelization Notes
+### Depends On
 
-### Safe parallel read-only work
+...
+
+### Files Likely Touched
+
 - ...
 
-### Must remain sequential
+### Checklist
+
+- [ ] ...
+
+### Verification
+
+- [ ] ...
+
+### Exit Criteria
+
+- [ ] ...
+
+### Suggested Commit
+
+`type(scope): message`
+
+## Group 2 — <title>
+...
+
+# Parallelization Notes
+
+## Safe parallel read-only work
+
+- ...
+
+## Must remain sequential
+
 - ...
 
 ## Recommended Starting Group
