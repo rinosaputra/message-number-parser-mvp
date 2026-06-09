@@ -1,3 +1,4 @@
+import { Code2Icon, ListIcon, ShieldCheckIcon, ShieldIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,12 @@ import {
 } from "@/components/ui/card";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 
+const TRUST_BADGES = [
+  { icon: ShieldCheckIcon, text: "Runs Locally" },
+  { icon: ShieldIcon, text: "Saved Securely" },
+  { icon: Code2Icon, text: "No Manual Data Entry" },
+];
+
 export function DashboardPage() {
   const { user } = useAuth();
 
@@ -23,10 +30,25 @@ export function DashboardPage() {
         </p>
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <ul aria-label="MVP trust badges" className="flex flex-wrap items-center gap-2">
+        {TRUST_BADGES.map(({ icon: Icon, text }) => (
+          <li
+            key={text}
+            className="border-border text-muted-foreground inline-flex items-center gap-1.5 rounded-full border bg-transparent px-3 py-1 text-xs font-medium"
+          >
+            <Icon className="size-3.5" aria-hidden="true" />
+            <span>{text}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="grid gap-6 sm:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Create a new parsing</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <Code2Icon className="text-muted-foreground size-4" aria-hidden="true" />
+              Create a new parsing
+            </CardTitle>
             <CardDescription>
               Paste a raw message, run the parser, and review the extracted numbers locally.
             </CardDescription>
@@ -45,7 +67,10 @@ export function DashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>History</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <ListIcon className="text-muted-foreground size-4" aria-hidden="true" />
+              History
+            </CardTitle>
             <CardDescription>Review your saved parsings.</CardDescription>
           </CardHeader>
           <CardContent>

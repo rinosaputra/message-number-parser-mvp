@@ -10,6 +10,11 @@
 
 ## Latest completed work
 
+- **Phase 7 Group 2 — Dashboard polish with trust badges (verification in this resume, not yet committed).**
+  - `src/pages/dashboard-page.tsx` — added a `TRUST_BADGES` constant with three pill rows (`Runs Locally` / `Saved Securely` / `No Manual Data Entry`) using `ShieldCheckIcon`, `ShieldIcon`, and `Code2Icon` from `lucide-react`; rendered as a semantically labelled `<ul>` between the dashboard header and the card grid so screen readers announce it as a list. Each card now carries an icon in its `CardTitle` (`Code2Icon` for "Create a new parsing", `ListIcon` for "History"), the grid gap widened from `gap-4` to `gap-6`, and the original `CardFooter`-based action buttons were preserved unchanged. No new container wrapper was added because `ProtectedLayout` already provides the `mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8` shell.
+  - `ROADMAP.md` — Phase 7 checklist items for `Runs Locally` / `Saved Securely` / `No Manual Data Entry` badges and "Add consistent responsive spacing" flipped to `[x]`; previously shipped items annotated with their landing phase; remaining items (Group 3 spacing audit, Group 4 README screenshots, Group 5 browser verification) left unchecked.
+  - No new dependencies, no new tests added — the dashboard was already covered indirectly via routing tests, and the change is purely cosmetic (icon + spacing + decorative pill list). Visual confirmation is the user's job in Group 5.
+
 - **Phase 6 Group 5 — History detail page at `/history/:parsingId` (verification in this resume, not yet committed).**
   - `src/features/parsing-history/components/parsing-detail-view.tsx` — read-only view of a persisted `ParsingRecord`: header (title, code, createdAt + updatedAt via `date-fns` `format`), rawInput card (full text in a `<pre>`), `<ParserResultView result={rehydrated} />` reusing Phase 5's 4-tab component, and a destructive `<DeleteParsingRecordDialog />` action card. Rehydrates a `ParserResult` from the stored fields (code, rawGroups, aggregatedRows, trace, summary, warnings) and re-inflates the synthetic `alphabetic-item` validation error when `warnings > 0` so `ValidationAlert` can display it.
   - `src/features/parsing-history/components/delete-parsing-record-dialog.tsx` — `AlertDialog` confirm: trigger "Delete this record" outline button → title "Delete this record?" → body "This permanently removes the saved parsing and its result. This action cannot be undone." → Cancel / "Delete" destructive action. Disabled while the parent mutation is pending.
@@ -159,6 +164,14 @@
   - `firebase/firestore` import audit: still no `firebase/firestore` import in `src/pages/` or `src/features/parsing-history/components/`; the only files importing it are the repository and the test harness.
   - `ParserResultView` reuse: `ParserResultView` accepts a `result: ParserResult` prop and does not import the draft store. `ParsingDetailView` rehydrates a `ParserResult` from the stored fields and passes it straight through, so Phase 5's tab/summary/validation logic is reused with zero duplication.
   - `useAuth()` gating: `ParsingDetailPage` only fires `useParsingHistoryDetail` with a non-empty `uid` after auth has resolved, so a guest never triggers a Firestore read.
+
+- **Phase 7 Group 2 verification** (dashboard polish with trust badges):
+  - `npm run format`: passed
+  - `npm run lint`: passed (0 errors)
+  - `npm run typecheck`: passed
+  - `npm run test`: passed (169 passed | 5 skipped — 174 total across 27 test files; the +11 vs. the 158-test Phase 6 audit baseline reflects Phase 7 Group 1's `EmptyState` / `ErrorState` / size-aware `LoadingState` test files)
+  - `npm run build`: passed
+  - No new tests added in Group 2 — the change is decorative (icon + spacing + decorative pill list); the existing dashboard reachability test (loading → `/login` redirect) still covers the rendered output for the empty state. Manual visual confirmation of badge color/spacing/responsiveness is deferred to Group 5.
 
 - **Phase 6 audit verification** (audit + closeout in this resume):
   - `npm run format:check`: passed

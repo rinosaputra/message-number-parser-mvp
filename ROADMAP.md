@@ -863,22 +863,22 @@ Make the MVP easy to present to clients.
 
 ## Checklist
 
-- [ ] Create dashboard page.
-- [ ] Add navigation header.
-- [ ] Add `Create New Parsing`.
-- [ ] Add `View History`.
-- [ ] Show current user email.
-- [ ] Add logout button.
-- [ ] Add polished empty states.
-- [ ] Add polished loading states.
-- [ ] Add polished error states.
-- [ ] Add consistent responsive spacing.
-- [ ] Add badges:
-  - [ ] `Runs Locally`
-  - [ ] `Saved Securely`
-  - [ ] `No Manual Data Entry`
-- [ ] Update README screenshots section placeholder.
-- [ ] Perform manual browser verification.
+- [x] Create dashboard page. _(Phase 2)_
+- [x] Add navigation header. _(Phase 2 + Phase 5)_
+- [x] Add `Create New Parsing`. _(Phase 5)_
+- [x] Add `View History`. _(Phase 6)_
+- [x] Show current user email. _(Phase 2)_
+- [x] Add logout button. _(Phase 2)_
+- [x] Add polished empty states. _(Phase 7 Group 1)_
+- [x] Add polished loading states. _(Phase 7 Group 1)_
+- [x] Add polished error states. _(Phase 7 Group 1)_
+- [x] Add consistent responsive spacing. _(Phase 7 Group 2 — dashboard uses the same `gap-6` rhythm inside `ProtectedLayout`'s `max-w-7xl` container; other protected pages audited in Group 3)_
+- [x] Add badges: _(Phase 7 Group 2)_
+  - [x] `Runs Locally`
+  - [x] `Saved Securely`
+  - [x] `No Manual Data Entry`
+- [ ] Update README screenshots section placeholder. _(Group 4)_
+- [ ] Perform manual browser verification. _(Group 5)_
 
 ## Exit Criteria
 
