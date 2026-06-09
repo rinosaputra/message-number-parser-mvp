@@ -479,6 +479,42 @@ Do not flash an empty textarea before IndexedDB hydration finishes.
 
 ---
 
+## App Shell Rules (Phase 10.5)
+
+The shared responsive hybrid sidebar app shell introduced in Phase 10.5 applies to protected routes only.
+
+- Reuse existing shadcn/ui and shared components before creating new ones.
+- Do not install a sidebar or drawer package automatically — audit `src/components/ui/`, `src/hooks/`, and `src/components/shared/` first.
+- Do not duplicate protected navigation inside pages — pages consume the shared shell, not their own headers.
+- Desktop uses a collapsible sidebar on the left.
+- Mobile uses a drawer or sheet driven by a top-header menu trigger.
+- The top header stays minimal (page title, optional breadcrumb, current-user display, logout access).
+- Navigation groups, route-to-label mapping, and active-route styling live in the shared shell configuration — not in individual pages.
+- Preserve authentication guards, redirects, and parser-draft hydration behavior when migrating protected pages into the new shell.
+- Phase 11 Parser Builder pages must mount into the existing shell, not rebuild it.
+
+---
+
+## Table and Formula Layer Rules (Phase 11.5 and Phase 11.6)
+
+The Table UI Builder (Phase 11.5) and Formula Column Builder (Phase 11.6) introduce new layers above the transformation pipeline. Keep their responsibilities narrow and isolated.
+
+- Table UI Builder configures presentation only.
+- Formula Column Builder configures safe declarative calculations only.
+- Transformation Pipeline owns extraction and normalization.
+- Do not mix presentation or business-calculation rules into transformation steps.
+- Do not use `eval`.
+- Do not execute raw JavaScript formulas.
+- Do not install a formula-engine package automatically.
+- Reuse existing full shadcn/ui dependency baseline.
+- Audit existing `react`, `react-hook-form`, `zod`, `react-resizable-panels`, TanStack Query, and Zustand before adding anything new.
+- Output configuration and formula configuration live inside draft parser versions and are published as immutable parser-version snapshots.
+- Historical parsing records must keep rendering even if no output or formula configuration is present.
+- Runtime parameters are validated with Zod v4 before calculated-column execution.
+- Sensitive runtime values are not auto-stored in parsing history without an explicit sensitivity and retention review.
+
+---
+
 ## Environment Variable Rules
 
 Create:

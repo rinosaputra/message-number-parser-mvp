@@ -429,7 +429,199 @@ Expected aggregated row:
 
 ---
 
+# Phase 10.5 — Sidebar App Shell Foundation
+
+## Goal
+
+Replace the current protected-page horizontal navigation with a reusable responsive hybrid app shell before the Parser Builder UI expands the number of dashboard routes.
+
+Use:
+
+```text
+Desktop
+-> collapsible sidebar on the left
+-> minimal top header above page content
+
+Mobile
+-> sidebar becomes a drawer or sheet
+-> top header remains visible with a menu trigger
+```
+
+Preserve the current protected-route behavior and existing MVP flows.
+
+## Navigation Information Architecture
+
+Use an initial grouped navigation structure equivalent to:
+
+```text
+Overview
+  Dashboard
+
+Parsing
+  New Parsing
+  History
+
+Parsers
+  Parser Presets
+  Create Parser
+
+Account
+  Current User
+  Sign Out
+```
+
+Only render parser navigation entries when the corresponding Phase 11 routes exist, or use clearly reviewed placeholders if explicitly approved during implementation.
+
+## Scope Boundary
+
+This phase is only for the shared protected app shell.
+
+Included:
+
+```text
+responsive sidebar shell
+desktop collapse behavior
+mobile drawer or sheet behavior
+minimal top header
+sidebar trigger
+page-title slot
+optional breadcrumb slot
+active-route navigation state
+current-user display
+logout access
+protected-page layout migration
+responsive verification
+accessibility verification
+Playwright screenshot verification
+```
+
+Excluded:
+
+```text
+parser preset CRUD
+Firestore parser-version repository
+pipeline builder
+step editor
+example-case CRUD
+preview executor
+publish flow
+drag-and-drop editor
+new backend services
+```
+
+## Existing Component Reuse Rule
+
+Before implementing, audit and use the following components where they already exist. Do not assume any specific file is present until verified.
+
+```text
+src/components/ui/sidebar.tsx
+src/components/ui/sheet.tsx
+src/hooks/use-mobile.ts
+src/components/shared/
+src/features/auth/
+src/app/
+src/pages/
+```
+
+Do not install a new sidebar or drawer package before auditing and confirming the existing components are insufficient. Request explicit approval before adding any new dependency.
+
+## Checklist
+
+### Audit and Design
+
+- [ ] Audit the current `ProtectedLayout`, `AppHeader`, route configuration, and protected pages.
+- [ ] Audit existing shadcn/ui components before adding or generating UI files.
+- [ ] Audit `sidebar`, `sheet`, mobile hook, navigation primitives, dropdown, avatar, breadcrumb, and tooltip availability.
+- [ ] Confirm no new package is needed.
+- [ ] Define the responsive hybrid app-shell structure.
+- [ ] Define navigation groups and route-to-label mapping.
+- [ ] Define which Phase 11 parser routes remain hidden until implemented.
+
+### Shared App Shell
+
+- [ ] Create or adapt a reusable protected sidebar shell.
+- [ ] Add collapsible desktop sidebar behavior.
+- [ ] Add mobile drawer or sheet behavior.
+- [ ] Preserve a minimal top header.
+- [ ] Add sidebar trigger.
+- [ ] Add page-title slot.
+- [ ] Add optional breadcrumb slot.
+- [ ] Add current-user display.
+- [ ] Preserve logout access.
+- [ ] Add active-route styling.
+- [ ] Keep semantic tokens and existing Claude theme styling.
+- [ ] Reuse existing shared and shadcn/ui components where available.
+- [ ] Avoid creating duplicate base UI components.
+
+### Existing Protected Pages
+
+- [ ] Migrate `/dashboard` into the new app shell.
+- [ ] Migrate `/parsing/new` into the new app shell.
+- [ ] Migrate `/history` into the new app shell.
+- [ ] Migrate `/history/:parsingId` into the new app shell.
+- [ ] Preserve authentication guards.
+- [ ] Preserve redirects.
+- [ ] Preserve existing parser and history behavior.
+- [ ] Preserve responsive content spacing.
+- [ ] Verify no raw stack trace appears in user-facing UI.
+
+### Verification
+
+- [ ] Add or update focused unit tests where layout behavior is testable.
+- [ ] Add Playwright protected-page smoke coverage.
+- [ ] Capture stable desktop screenshots.
+- [ ] Capture stable mobile screenshots.
+- [ ] Verify keyboard navigation.
+- [ ] Verify sidebar collapse behavior.
+- [ ] Verify mobile drawer open and close behavior.
+- [ ] Verify active navigation state.
+- [ ] Verify logout remains reachable.
+- [ ] Run format, lint, typecheck, tests, build, and E2E.
+
+## Recommended Screenshots
+
+Store intentional local screenshots under `.screenshots/`:
+
+```text
+dashboard-sidebar-desktop.png
+dashboard-sidebar-collapsed.png
+dashboard-sidebar-mobile.png
+parsing-new-sidebar-desktop.png
+history-sidebar-desktop.png
+history-detail-sidebar-desktop.png
+```
+
+Do not commit screenshots unless explicitly requested.
+
+## Exit Criteria
+
+- [ ] Protected pages use one reusable hybrid app shell.
+- [ ] Desktop sidebar collapses correctly.
+- [ ] Mobile navigation works through a drawer or sheet.
+- [ ] Top header remains minimal and usable.
+- [ ] Existing dashboard, parsing, history, and detail routes remain functional.
+- [ ] Logout remains accessible.
+- [ ] No duplicate base UI components are introduced.
+- [ ] No new package is installed unless separately reviewed and approved.
+- [ ] Responsive and accessibility checks pass.
+- [ ] Protected Playwright smoke tests pass.
+- [ ] Lint, typecheck, tests, and build pass.
+
+---
+
 # Phase 11 — Parser Builder UI, Preview, Publish, and Complex Execution
+
+## Output Configuration Dependency
+
+Phase 11 must expose a stable parser-version output contract that Phase 11.5 and Phase 11.6 can extend.
+
+Do not embed table-presentation logic or business-calculation logic directly into transformation pipeline steps.
+
+## App Shell Dependency
+
+Phase 11 must reuse the responsive hybrid sidebar app shell completed in Phase 10.5.
+
+Do not rebuild protected navigation inside Parser Builder pages. Add route entries and navigation items through the shared shell configuration.
 
 ## Goal
 
@@ -514,7 +706,548 @@ Add or adapt routes equivalent to:
 
 ---
 
+# Phase 11.5 — Table UI Builder Foundation
+
+## Goal
+
+Allow users to configure how structured parser output is rendered as reusable tables and summary cards without changing parsing semantics.
+
+The transformation pipeline remains responsible for extracting and normalizing data.
+
+The Table UI Builder is responsible only for presentation configuration:
+
+```text
+Structured Parser Output
+-> Table UI Configuration
+-> Rendered Table
+-> Summary Cards
+```
+
+## Architecture Boundary
+
+Keep parsing logic and presentation logic separate.
+
+```text
+Transformation Pipeline
+-> produces structured rows
+
+Table UI Builder
+-> configures how rows are displayed
+```
+
+Do not place business calculations, formula evaluation, or arbitrary script execution inside the Table UI Builder.
+
+Formula-driven derived values belong to Phase 11.6.
+
+## Output Configuration Contract
+
+Extend parser-version output configuration with an equivalent structure:
+
+```ts
+type OutputConfiguration = {
+  table: {
+    columns: TableColumnConfiguration[]
+    defaultSort?: TableSortConfiguration[]
+    density?: "compact" | "comfortable"
+    showRowNumber?: boolean
+  }
+  summaryCards?: SummaryCardConfiguration[]
+}
+```
+
+Use equivalent table-column fields:
+
+```ts
+type TableColumnConfiguration = {
+  id: string
+  sourcePath: string
+  label: string
+  type:
+    | "text"
+    | "number"
+    | "badge"
+    | "badgeList"
+    | "boolean"
+    | "date"
+    | "json"
+  alignment?: "left" | "center" | "right"
+  width?: number
+  hidden?: boolean
+  sortable?: boolean
+  mobileHidden?: boolean
+}
+```
+
+Use equivalent summary-card fields:
+
+```ts
+type SummaryCardConfiguration = {
+  id: string
+  label: string
+  sourcePath: string
+  aggregation?: "count" | "sum" | "min" | "max" | "average"
+}
+```
+
+## Checklist
+
+### Contract and Validation
+
+- [ ] Define table UI configuration types.
+- [ ] Define table-column configuration types.
+- [ ] Define default-sort configuration types.
+- [ ] Define summary-card configuration types.
+- [ ] Add Zod v4 schema for output configuration.
+- [ ] Validate `sourcePath` against available structured output fields.
+- [ ] Add schema-version field for future migrations.
+- [ ] Store table UI configuration inside draft parser versions.
+- [ ] Publish table UI configuration as part of immutable parser-version snapshots.
+
+### Builder UI
+
+- [ ] Add Table Settings section.
+- [ ] Add Columns section.
+- [ ] Add Summary Cards section.
+- [ ] Add Preview section.
+- [ ] Add column label editing.
+- [ ] Add source-path selector.
+- [ ] Add column-type selector.
+- [ ] Add alignment selector.
+- [ ] Add width control.
+- [ ] Add sortable toggle.
+- [ ] Add hidden-column toggle.
+- [ ] Add mobile-visibility toggle.
+- [ ] Add move-up and move-down controls.
+- [ ] Add add-column action.
+- [ ] Add remove-column confirmation.
+- [ ] Add density setting.
+- [ ] Add row-number toggle.
+- [ ] Add default-sort configuration.
+- [ ] Add live rendered-table preview.
+- [ ] Add responsive preview.
+
+### History Integration
+
+- [ ] Store published output configuration metadata with saved parsing snapshots.
+- [ ] Render saved parsing detail using the published output configuration snapshot.
+- [ ] Preserve raw JSON output for auditability.
+- [ ] Preserve raw groups, aggregated rows, warnings, and trace.
+- [ ] Add backward-compatible fallback for historical parsing records without output configuration.
+
+### Testing
+
+- [ ] Add output-configuration schema tests.
+- [ ] Add source-path validation tests.
+- [ ] Add table-renderer unit tests.
+- [ ] Add mobile-hidden behavior tests.
+- [ ] Add historical-record fallback tests.
+- [ ] Add Playwright preview test.
+- [ ] Add responsive screenshot verification.
+
+## Suggested Builder Tabs
+
+Use an equivalent structure:
+
+```text
+Table Settings
+Columns
+Summary Cards
+Preview
+```
+
+## Existing Dependency Guidance
+
+Do not install new packages automatically.
+
+Audit and reuse existing dependencies and shadcn/ui components first:
+
+```text
+react
+react-hook-form
+zod
+shadcn/ui
+react-resizable-panels
+TanStack Query
+Zustand
+```
+
+Keep existing full shadcn/ui dependency baseline.
+
+## Deferred From Phase 11.5
+
+- [ ] drag-and-drop column ordering
+- [ ] custom JavaScript renderers
+- [ ] formula language
+- [ ] conditional formatting
+- [ ] chart builder
+- [ ] pivot table
+- [ ] export-template builder
+- [ ] spreadsheet-style cell editing
+
+## Exit Criteria
+
+- [ ] User can configure reusable table columns.
+- [ ] User can reorder columns with move-up and move-down controls.
+- [ ] User can configure labels, source paths, types, widths, visibility, and alignment.
+- [ ] User can configure summary cards.
+- [ ] User can preview the rendered table responsively.
+- [ ] Draft table configuration is stored in Firestore.
+- [ ] Published table configuration is immutable inside the parser-version snapshot.
+- [ ] Historical parsing records remain readable.
+- [ ] No parsing semantics are changed by the Table UI Builder.
+- [ ] No package is installed without separate review and approval.
+- [ ] Lint, typecheck, tests, build, and E2E pass.
+
+---
+
+# Phase 11.6 — Formula Column Builder and Runtime Parameters
+
+## Goal
+
+Allow users to define safe calculated columns and calculated summary values from structured parser output using explicitly configured runtime parameters.
+
+Use a declarative formula model.
+
+Do not execute raw JavaScript.
+Do not use `eval`.
+Do not allow arbitrary scripts.
+
+## Product Terminology
+
+Use:
+
+```text
+UI label:
+Calculated Columns
+
+Internal technical name:
+Parameterized Formula Columns
+
+Supporting feature:
+Runtime Parameters
+
+Summary feature:
+Calculated Summary Cards
+```
+
+## Example Use Case
+
+Structured parser output:
+
+```text
+Voucher | Quantity
+1234    | 3
+5678    | 2
+9012    | 5
+```
+
+Runtime parameters:
+
+```text
+winningVoucher = "1234"
+prizePerVoucher = 70
+```
+
+Calculated column:
+
+```text
+IF voucher EQUALS winningVoucher
+THEN quantity MULTIPLY prizePerVoucher
+ELSE 0
+```
+
+Rendered result:
+
+```text
+Voucher | Quantity | Match | Winnings
+1234    | 3        | Yes   | 210
+5678    | 2        | No    | 0
+9012    | 5        | No    | 0
+```
+
+Calculated summary:
+
+```text
+Total Winnings = 210
+```
+
+## Architecture Boundary
+
+Keep the formula layer separate from extraction.
+
+```text
+Raw Input
+-> Transformation Pipeline
+-> Structured Rows
+-> Table UI Configuration
+-> Runtime Parameters
+-> Calculated Columns
+-> Calculated Summary Cards
+-> Rendered Table
+```
+
+Do not put voucher, prize, commission, discount, or other business calculations inside transformation-step primitives.
+
+## Runtime Parameter Contract
+
+Use an equivalent structure:
+
+```ts
+type RuntimeParameterConfiguration = {
+  id: string
+  label: string
+  type: "text" | "number" | "boolean"
+  required: boolean
+  placeholder?: string
+  validation?: {
+    minLength?: number
+    maxLength?: number
+    pattern?: string
+    min?: number
+    max?: number
+  }
+}
+```
+
+Example:
+
+```ts
+const winningVoucherParameter = {
+  id: "winningVoucher",
+  label: "Winning Voucher",
+  type: "text",
+  required: true,
+  placeholder: "Enter 4-digit number",
+  validation: {
+    minLength: 4,
+    maxLength: 4,
+    pattern: "^[0-9]{4}$",
+  },
+}
+```
+
+## Calculated Column Contract
+
+Use an equivalent structure:
+
+```ts
+type CalculatedColumnConfiguration = {
+  id: string
+  label: string
+  type: "text" | "number" | "boolean"
+  expression: FormulaExpression
+}
+```
+
+Represent formulas as safe declarative trees.
+
+Use equivalent source references:
+
+```ts
+type FormulaValueReference =
+  | {
+      source: "row"
+      path: string
+    }
+  | {
+      source: "parameter"
+      path: string
+    }
+  | {
+      source: "literal"
+      value: string | number | boolean | null
+    }
+```
+
+Use equivalent allowlisted operators for the first version:
+
+```text
+equals
+notEquals
+greaterThan
+greaterThanOrEqual
+lessThan
+lessThanOrEqual
+add
+subtract
+multiply
+divide
+if
+and
+or
+contains
+```
+
+Use equivalent summary aggregations:
+
+```text
+sum
+count
+min
+max
+average
+```
+
+## Checklist
+
+### Contract and Validation
+
+- [ ] Define runtime-parameter types.
+- [ ] Define calculated-column types.
+- [ ] Define formula-value-reference types.
+- [ ] Define safe formula-expression discriminated union.
+- [ ] Define calculated-summary-card types.
+- [ ] Add Zod v4 schemas.
+- [ ] Validate row source paths.
+- [ ] Validate parameter source paths.
+- [ ] Validate literal types.
+- [ ] Reject unsupported operators.
+- [ ] Reject circular calculated-column references.
+- [ ] Add maximum formula depth.
+- [ ] Add maximum calculated-column count.
+- [ ] Add maximum runtime-parameter count.
+- [ ] Persist formula configuration in draft parser versions.
+- [ ] Publish formula configuration as part of immutable parser-version snapshots.
+
+### Safe Evaluator
+
+- [ ] Create pure safe formula evaluator.
+- [ ] Support allowlisted comparison operators.
+- [ ] Support allowlisted arithmetic operators.
+- [ ] Support conditional `if`.
+- [ ] Support logical `and` and `or`.
+- [ ] Support text `contains`.
+- [ ] Support calculated summary aggregation.
+- [ ] Add divide-by-zero protection.
+- [ ] Add missing-parameter handling.
+- [ ] Add null-value handling.
+- [ ] Add numeric coercion rules.
+- [ ] Add friendly normalized errors.
+- [ ] Preserve deterministic execution.
+- [ ] Never use `eval`.
+- [ ] Never execute raw JavaScript.
+
+### Builder UI
+
+- [ ] Add Runtime Parameters section.
+- [ ] Add Calculated Columns section.
+- [ ] Add Calculated Summary Cards section.
+- [ ] Add parameter-type selector.
+- [ ] Add required toggle.
+- [ ] Add validation controls.
+- [ ] Add 4-digit text-parameter configuration support.
+- [ ] Add formula builder UI.
+- [ ] Add row-field selector.
+- [ ] Add runtime-parameter selector.
+- [ ] Add literal-value input.
+- [ ] Add operator selector.
+- [ ] Add conditional builder.
+- [ ] Add calculated-column preview.
+- [ ] Add calculated-summary preview.
+- [ ] Add friendly invalid-formula display.
+- [ ] Keep UI responsive.
+
+### Parsing Execution and History
+
+- [ ] Render runtime-parameter form before executing configured parser versions.
+- [ ] Validate runtime parameters before formula evaluation.
+- [ ] Execute calculated columns after structured parsing succeeds.
+- [ ] Render calculated columns in result table.
+- [ ] Render calculated summary cards.
+- [ ] Store formula-configuration snapshot with saved parsing history.
+- [ ] Store runtime parameter values only after explicit review of sensitivity and retention policy.
+- [ ] Do not store sensitive runtime values automatically.
+- [ ] Render historical detail with formula snapshot fallback behavior.
+
+### Testing
+
+- [ ] Add evaluator unit tests.
+- [ ] Add comparison-operator tests.
+- [ ] Add arithmetic-operator tests.
+- [ ] Add conditional tests.
+- [ ] Add divide-by-zero tests.
+- [ ] Add missing-parameter tests.
+- [ ] Add invalid-source-path tests.
+- [ ] Add circular-reference tests.
+- [ ] Add maximum-depth tests.
+- [ ] Add 4-digit voucher validation tests.
+- [ ] Add calculated-summary tests.
+- [ ] Add historical-record fallback tests.
+- [ ] Add Playwright E2E for voucher winning-calculation flow.
+
+## Required Voucher Example Test
+
+Input rows:
+
+```text
+Voucher | Quantity
+1234    | 3
+5678    | 2
+9012    | 5
+```
+
+Runtime parameters:
+
+```text
+winningVoucher = "1234"
+prizePerVoucher = 70
+```
+
+Expected result:
+
+```text
+Voucher | Quantity | Winnings
+1234    | 3        | 210
+5678    | 2        | 0
+9012    | 5        | 0
+```
+
+Expected summary:
+
+```text
+Total Winnings = 210
+```
+
+## Existing Dependency Guidance
+
+Do not install a formula-engine package automatically.
+
+Use internal TypeScript discriminated unions, Zod v4 validation, React, react-hook-form, and existing shadcn/ui components first.
+
+## Deferred From Phase 11.6
+
+- [ ] raw JavaScript formulas
+- [ ] `eval`
+- [ ] custom script execution
+- [ ] spreadsheet-style arbitrary formulas
+- [ ] VLOOKUP-like cross-table lookup
+- [ ] external API lookup
+- [ ] chart formulas
+- [ ] pivot formulas
+- [ ] nested visual formula graph editor
+- [ ] drag-and-drop formula canvas
+
+## Exit Criteria
+
+- [ ] User can define runtime parameters.
+- [ ] User can create safe calculated columns.
+- [ ] User can calculate summary values.
+- [ ] Voucher matching with 4-digit input works.
+- [ ] Missing or invalid runtime parameters show friendly errors.
+- [ ] Formula evaluation is deterministic and auditable.
+- [ ] Raw JavaScript and `eval` are never used.
+- [ ] Published formula configuration is immutable inside parser-version snapshots.
+- [ ] Saved history remains readable.
+- [ ] No formula-engine package is installed without separate review and approval.
+- [ ] Lint, typecheck, tests, build, and E2E pass.
+
+---
+
 # Phase 12 — Production Auth Hardening and Firebase Hosting Pilot Deployment
+
+## Dependency Note
+
+Phase 12 begins after Phase 11.5 and Phase 11.6 are completed and verified, unless the user explicitly reprioritizes production auth hardening earlier.
 
 ## Goal
 
@@ -661,6 +1394,13 @@ Version `1.0.1` continuation scope is complete only when:
 - [ ] Firebase Hosting Emulator is configured.
 - [ ] Existing MVP browser flow passes.
 - [ ] Existing protected Playwright flow passes.
+- [ ] Protected pages use the responsive hybrid sidebar app shell.
+- [ ] Table UI Builder stores reusable output configuration.
+- [ ] Published parser versions include immutable table configuration.
+- [ ] Formula Column Builder supports safe declarative formulas.
+- [ ] Runtime parameters are validated before calculated-column execution.
+- [ ] Voucher winning-calculation example passes.
+- [ ] Raw JavaScript formulas and `eval` are not used.
 - [ ] Parser presets are persisted and user-isolated.
 - [ ] Draft and published parser versions work.
 - [ ] Published versions are immutable.
@@ -699,3 +1439,13 @@ Evaluate only after the pilot demonstrates real demand:
 - [ ] Usage analytics.
 - [ ] Audit logs beyond saved parser trace.
 - [ ] Automated Firebase Hosting deployment.
+- [ ] drag-and-drop column ordering.
+- [ ] custom JavaScript renderers.
+- [ ] arbitrary spreadsheet formulas.
+- [ ] conditional formatting.
+- [ ] chart builder.
+- [ ] pivot tables.
+- [ ] export-template builder.
+- [ ] external lookup API.
+- [ ] cross-table formulas.
+- [ ] visual formula graph editor.
