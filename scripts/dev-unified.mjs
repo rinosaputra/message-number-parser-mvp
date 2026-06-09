@@ -77,9 +77,9 @@ function commandsForMode(selectedMode) {
     case "web":
       return ["npm:dev:web"];
     case "emulators":
-      return ["npm:dev:emulators", "npm:dev:web"];
+      return ["npm:firebase:emulators", "npm:dev:web"];
     case "seeded":
-      return ["npm:dev:emulators:seeded", "npm:dev:web"];
+      return ["npm:firebase:emulators:seeded", "npm:dev:web"];
     default:
       return ["npm:dev:web"];
   }
@@ -95,13 +95,27 @@ console.log(`[dev-unified] Mode: ${mode}`);
 console.log(`[dev-unified] Starting: ${commands.join(", ")}`);
 
 /**
- * Use `concurrently` to fan out and prefix logs. We resolve it from node_modules.
+ * Use `concurrently` to fan out and prefix logs.
+ *
+ * Cross-platform note: in `node_modules/.bin/`, npm creates POSIX shell
+ * shims even on Windows. Spawning those shims directly via
+ * `child_process.spawn` throws ENOENT on Windows. The simplest reliable
+ * approach is to invoke concurrently's own JS entry point via `node` —
+ * that sidesteps the platform shell-shim dance entirely.
  */
-const concurrentlyBin = resolve(repoRoot, "node_modules", ".bin", "concurrently");
-
-if (!existsSync(concurrentlyBin)) {
+const concurrentlyEntry = resolve(
+  repoRoot,
+  "node_modules",
+  "concurrently",
+  "dist",
+  "bin",
+  "index.js",
+);
+if (!existsSync(concurrentlyEntry)) {
   console.error(
-    "[dev-unified] concurrently was not found at " + concurrentlyBin + ". Run `npm install` first.",
+    "[dev-unified] concurrently entry was not found at " +
+      concurrentlyEntry +
+      ". Run `npm install` first.",
   );
   process.exit(1);
 }
@@ -116,7 +130,7 @@ const concurrentlyArgs = [
   ...commands.map((name) => name.replace(/^npm:/, "npm run ")),
 ];
 
-const child = spawn(concurrentlyBin, concurrentlyArgs, {
+const child = spawn(process.execPath, [concurrentlyEntry, ...concurrentlyArgs], {
   cwd: repoRoot,
   stdio: "inherit",
   env: process.env,
