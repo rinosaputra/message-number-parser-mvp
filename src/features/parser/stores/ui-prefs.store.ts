@@ -66,10 +66,17 @@ const storage: StateStorage = {
  */
 export const useUiPrefsStore = create<UiPrefsState>()(
   persist(
-    (set) => ({
+    (set, _get, store) => ({
       selectedTab: DEFAULT_TAB,
       setSelectedTab: (tab) => set({ selectedTab: tab }),
-      resetSelectedTab: () => set({ selectedTab: DEFAULT_TAB }),
+      resetSelectedTab: () => {
+        set({ selectedTab: DEFAULT_TAB });
+        // Clear the persisted entry so a fresh page load sees the
+        // default tab (not the prior user's choice). The default is
+        // also the value we just wrote, so this is semantically
+        // equivalent to "forget the preference entirely".
+        void store.persist.clearStorage();
+      },
     }),
     {
       name: UI_PREFS_STORAGE_KEY,
