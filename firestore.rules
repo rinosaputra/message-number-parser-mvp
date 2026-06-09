@@ -1,0 +1,48 @@
+// Message Number Parser MVP — Firestore Security Rules
+//
+// Publish with:
+//   firebase deploy --only firestore:rules
+// Or paste the contents of this file into the Firebase Console
+// (Firestore Database -> Rules) and click "Publish".
+//
+// Contract: every document in `parsingRecords` is owned by exactly one
+// authenticated user. The client derives `userId` from Firebase Auth
+// (request.auth.uid) and the rules below enforce isolation server-side.
+//
+// Required document fields (see AGENTS.md -> Firestore Rules):
+//   userId, title, code, rawInput, summary, rawGroups,
+//   aggregatedRows, trace, warnings, createdAt, updatedAt
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    match /parsingRecords/{recordId} {
+      allow read: if isOwner(resource.data.userId);
+
+      allow create: if isOwner(request.resource.data.userId)
+        && request.resource.data.userId == request.auth.uid;
+
+      allow update: if isOwner(resource.data.userId)
+        && request.resource.data.userId == request.auth.uid;
+
+      allow delete: if isOwner(resource.data.userId);
+
+      match /{document=**} {
+        allow read, write: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
