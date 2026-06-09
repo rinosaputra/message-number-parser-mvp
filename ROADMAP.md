@@ -1,0 +1,524 @@
+# ROADMAP.md — Message Number Parser MVP
+
+> This roadmap is the source of truth for implementation order and progress.
+>
+> Mark an item complete only after relevant verification succeeds.
+
+## Status Convention
+
+```text
+[ ] Not started
+[~] In progress
+[x] Completed and verified
+[!] Blocked
+```
+
+---
+
+# Product Goal
+
+Build a standalone browser-based application that parses semi-structured number messages into auditable aggregated tables.
+
+Core journey:
+
+```text
+Register
+-> Login
+-> Dashboard
+-> Paste Raw Message
+-> Run Local Parser
+-> Inspect Table, Raw Groups, JSON, and Trace
+-> Save Result to Firestore
+-> View History
+-> Open Saved Detail
+```
+
+---
+
+# Architecture Baseline
+
+Approved stack:
+
+```text
+Vite
+React
+TypeScript
+Tailwind CSS
+shadcn/ui
+Firebase Authentication
+Cloud Firestore
+React Router
+TanStack Query
+Zustand
+IndexedDB via idb-keyval
+Vitest
+Prettier
+ESLint
+```
+
+State ownership:
+
+```text
+Firebase Auth
+-> session and authenticated user
+
+TanStack Query
+-> Firestore server state
+
+Zustand + IndexedDB
+-> unsaved parser draft and latest local result
+
+Zustand + localStorage
+-> selected tab and small UI preferences
+```
+
+Manual auth cookies are intentionally not used.
+
+Firestore persistent offline cache is deferred.
+
+---
+
+# Phase 0 — Repository Foundation
+
+## Goal
+
+Create a clean Vite React TypeScript repository with documentation and verification scripts.
+
+## Checklist
+
+- [ ] Initialize Vite React TypeScript project.
+- [ ] Install approved dependencies.
+- [ ] Configure Tailwind CSS.
+- [ ] Configure shadcn/ui.
+- [ ] Configure ESLint.
+- [ ] Configure Prettier.
+- [ ] Configure Vitest.
+- [ ] Configure path alias if needed.
+- [ ] Create source folders.
+- [ ] Create `.env.example`.
+- [ ] Add `.env.local` to `.gitignore`.
+- [ ] Create `README.md`.
+- [ ] Add standard scripts:
+  - [ ] `dev`
+  - [ ] `build`
+  - [ ] `lint`
+  - [ ] `typecheck`
+  - [ ] `test`
+  - [ ] `test:watch`
+  - [ ] `format`
+  - [ ] `format:check`
+
+## Exit Criteria
+
+- [ ] `npm run lint` passes.
+- [ ] `npm run typecheck` passes.
+- [ ] `npm run test` passes.
+- [ ] `npm run build` passes.
+
+---
+
+# Phase 1 — Firebase Baseline
+
+## Goal
+
+Configure Firebase initialization, environment validation, and secure Firestore Rules baseline.
+
+## Checklist
+
+- [ ] Add Firebase SDK.
+- [ ] Create Firebase initialization helper.
+- [ ] Validate required Vite Firebase environment variables.
+- [ ] Create Firebase Auth export.
+- [ ] Create Firestore export.
+- [ ] Create `firestore.rules`.
+- [ ] Restrict `parsingRecords` by authenticated `userId`.
+- [ ] Document Firebase Console setup in `README.md`.
+- [ ] Document how to publish Firestore Security Rules.
+- [ ] Document that Firestore persistent offline cache is deferred.
+
+## Exit Criteria
+
+- [ ] Build succeeds without hardcoded credentials.
+- [ ] Firebase setup steps are documented.
+- [ ] Firestore rules prevent public read/write access.
+- [ ] Missing environment variables produce developer-friendly errors.
+
+---
+
+# Phase 2 — Authentication
+
+## Goal
+
+Add email-and-password authentication and route protection.
+
+## Checklist
+
+- [ ] Create register page.
+- [ ] Create login page.
+- [ ] Create logout action.
+- [ ] Add auth-state hook using `onAuthStateChanged`.
+- [ ] Add auth hydration loading state.
+- [ ] Add protected-route component.
+- [ ] Redirect guest users to `/login`.
+- [ ] Redirect authenticated users away from `/login` and `/register`.
+- [ ] Add `Remember me` checkbox.
+- [ ] Use `browserLocalPersistence` when checked.
+- [ ] Use `browserSessionPersistence` when unchecked.
+- [ ] Add friendly auth error messages.
+- [ ] Clear TanStack Query cache on logout.
+- [ ] Clear in-memory parser state on logout.
+- [ ] Keep IndexedDB draft on logout unless explicitly cleared.
+
+## Routes
+
+```text
+/login
+/register
+/dashboard
+```
+
+## Exit Criteria
+
+- [ ] User can register.
+- [ ] User can login.
+- [ ] User can logout.
+- [ ] Protected routes redirect guests.
+- [ ] Remember-me behavior works correctly.
+- [ ] No auth token is manually persisted by application code.
+
+---
+
+# Phase 3 — Deterministic Parser Core
+
+## Goal
+
+Implement the reusable in-browser message parser as a pure function.
+
+## Checklist
+
+- [ ] Create parser types.
+- [ ] Add default H1 sample.
+- [ ] Implement `parseNumberMessage(rawInput)`.
+- [ ] Split code and payload only on the first `=`.
+- [ ] Split payload by newline.
+- [ ] Extract repeated groups globally per row.
+- [ ] Support quantity separators `x` and `*`.
+- [ ] Tolerate trailing punctuation.
+- [ ] Normalize dots and commas.
+- [ ] Collapse repeated separators.
+- [ ] Preserve leading-zero strings.
+- [ ] Convert only quantity to number.
+- [ ] Flatten atomic items.
+- [ ] Aggregate exact-string duplicates.
+- [ ] Preserve quantity breakdown.
+- [ ] Sort values naturally.
+- [ ] Return trace items.
+- [ ] Return clear validation errors.
+- [ ] Add focused unit tests.
+
+## Required Full-Sample Result
+
+```text
+Code: H1
+Source Rows: 12
+Extracted Groups: 13
+Atomic Items: 93
+Total Quantity: 395
+```
+
+## Required Test Cases
+
+- [ ] Full H1 sample.
+- [ ] `H1=30x3` plus `30x4`.
+- [ ] Multiple groups in one row.
+- [ ] `*` separator.
+- [ ] Preserve `07`, `00`, and `03`.
+- [ ] Normalize repeated separators.
+- [ ] Reject missing `=`.
+- [ ] Reject alphabetic item.
+- [ ] Handle trailing punctuation.
+- [ ] Keep `07` and `7` separate.
+
+## Exit Criteria
+
+- [ ] Parser tests pass.
+- [ ] Default sample produces expected summary.
+- [ ] Parsing logic is isolated from React UI.
+
+---
+
+# Phase 4 — TanStack Query and Local State Foundation
+
+## Goal
+
+Configure server-state and local-state boundaries.
+
+## Checklist
+
+- [ ] Add `QueryClient`.
+- [ ] Add `QueryClientProvider`.
+- [ ] Add React Query Devtools in development only.
+- [ ] Create Firestore query-key factory.
+- [ ] Add Zustand UI-preference store.
+- [ ] Persist selected tab to `localStorage`.
+- [ ] Create IndexedDB storage adapter using `idb-keyval`.
+- [ ] Add user-scoped parser-draft store.
+- [ ] Persist raw input and latest unsaved result to IndexedDB.
+- [ ] Use Firebase UID in persisted draft key.
+- [ ] Add draft hydration state.
+- [ ] Avoid empty textarea flash before hydration.
+- [ ] Add explicit `Clear Local Draft` action.
+- [ ] Add local draft indicator.
+
+## Exit Criteria
+
+- [ ] UI preference survives refresh.
+- [ ] Unsaved parser draft survives refresh.
+- [ ] Draft key is scoped to authenticated UID.
+- [ ] Local draft does not leak between accounts.
+- [ ] Logout clears in-memory state and TanStack Query cache.
+- [ ] Logout does not silently delete IndexedDB draft.
+
+---
+
+# Phase 5 — Parser UI
+
+## Goal
+
+Create the usable parser screen.
+
+## Checklist
+
+- [ ] Create `/parsing/new`.
+- [ ] Add parser input panel.
+- [ ] Add `Run Parser`.
+- [ ] Add `Reset Sample`.
+- [ ] Add `Clear Input`.
+- [ ] Add `Clear Local Draft`.
+- [ ] Add validation alert.
+- [ ] Add summary cards.
+- [ ] Add aggregated table.
+- [ ] Add raw-groups table.
+- [ ] Add JSON preview.
+- [ ] Add trace view.
+- [ ] Add tabs:
+  - [ ] `Table`
+  - [ ] `Raw Groups`
+  - [ ] `JSON`
+  - [ ] `Trace`
+- [ ] Add responsive desktop and mobile layouts.
+- [ ] Add empty state.
+- [ ] Add loading and hydration states.
+
+## Exit Criteria
+
+- [ ] User can run the default sample.
+- [ ] Summary is correct.
+- [ ] All tabs render.
+- [ ] Invalid input shows a friendly error.
+- [ ] Mobile layout remains usable.
+
+---
+
+# Phase 6 — Firestore Parsing History
+
+## Goal
+
+Save parsing snapshots and display user-owned parsing history.
+
+## Checklist
+
+- [ ] Create parsing-history repository.
+- [ ] Create `createParsingRecord()`.
+- [ ] Create `listCurrentUserParsingRecords()`.
+- [ ] Create `getCurrentUserParsingRecordById()`.
+- [ ] Create `deleteCurrentUserParsingRecord()`.
+- [ ] Derive `userId` from Firebase Auth.
+- [ ] Add `serverTimestamp()` for `createdAt`.
+- [ ] Add `serverTimestamp()` for `updatedAt`.
+- [ ] Add TanStack Query list hook.
+- [ ] Add TanStack Query detail hook.
+- [ ] Add TanStack Query create mutation.
+- [ ] Add TanStack Query delete mutation.
+- [ ] Invalidate history cache after create.
+- [ ] Invalidate history cache after delete.
+- [ ] Add `Save Result` button.
+- [ ] Disable save until parsing succeeds.
+- [ ] Add title field with sensible default.
+- [ ] Create `/history`.
+- [ ] Create `/history/:parsingId`.
+- [ ] Add history empty state.
+- [ ] Add history loading state.
+- [ ] Add history error state.
+- [ ] Add delete confirmation.
+- [ ] Handle unauthorized or missing record.
+
+## Stored Snapshot
+
+Each `parsingRecords` document contains:
+
+```text
+userId
+title
+code
+rawInput
+summary
+rawGroups
+aggregatedRows
+trace
+warnings
+createdAt
+updatedAt
+```
+
+## Exit Criteria
+
+- [ ] User can save parsing result.
+- [ ] Saved record appears in history.
+- [ ] User can open saved detail.
+- [ ] User can delete saved record.
+- [ ] User A cannot read User B records.
+- [ ] Firestore records are not duplicated into Zustand.
+
+---
+
+# Phase 7 — Dashboard and Client Demo Polish
+
+## Goal
+
+Make the MVP easy to present to clients.
+
+## Checklist
+
+- [ ] Create dashboard page.
+- [ ] Add navigation header.
+- [ ] Add `Create New Parsing`.
+- [ ] Add `View History`.
+- [ ] Show current user email.
+- [ ] Add logout button.
+- [ ] Add polished empty states.
+- [ ] Add polished loading states.
+- [ ] Add polished error states.
+- [ ] Add consistent responsive spacing.
+- [ ] Add badges:
+  - [ ] `Runs Locally`
+  - [ ] `Saved Securely`
+  - [ ] `No Manual Data Entry`
+- [ ] Update README screenshots section placeholder.
+- [ ] Perform manual browser verification.
+
+## Exit Criteria
+
+- [ ] Client demo journey works end-to-end.
+- [ ] Main pages are responsive.
+- [ ] No raw stack trace appears in the UI.
+- [ ] UI clearly distinguishes local drafts from saved Firestore records.
+
+---
+
+# MVP Acceptance Checklist
+
+The MVP is complete only when:
+
+- [ ] User can register.
+- [ ] User can login.
+- [ ] User can logout.
+- [ ] Remember-me mode works.
+- [ ] Protected routes work.
+- [ ] Default H1 sample parses correctly.
+- [ ] Leading zeros remain preserved.
+- [ ] Duplicate numbers aggregate correctly.
+- [ ] Breakdown is visible.
+- [ ] Raw groups are visible.
+- [ ] JSON preview is visible.
+- [ ] Trace preview is visible.
+- [ ] Draft survives refresh.
+- [ ] Draft remains scoped per authenticated UID.
+- [ ] User can clear local draft explicitly.
+- [ ] User can save result to Firestore.
+- [ ] User can view parsing history.
+- [ ] User can open saved parsing detail.
+- [ ] User can delete saved record.
+- [ ] Firestore Security Rules isolate user data.
+- [ ] TanStack Query cache clears on logout.
+- [ ] No auth token is manually persisted.
+- [ ] `npm run format` passes.
+- [ ] `npm run lint` passes.
+- [ ] `npm run typecheck` passes.
+- [ ] `npm run test` passes.
+- [ ] `npm run build` passes.
+- [ ] Manual browser verification passes.
+
+---
+
+# Deferred Backlog
+
+Evaluate only after the MVP is validated by clients.
+
+## Possible Next Features
+
+- [ ] forgot-password flow
+- [ ] email verification
+- [ ] Google Login
+- [ ] edit saved parsing title
+- [ ] CSV export
+- [ ] XLSX export
+- [ ] printable report
+- [ ] parser presets
+- [ ] multiple parser formats
+- [ ] advanced validation settings
+- [ ] trusted-device Firestore offline cache
+- [ ] Firebase Emulator Suite
+- [ ] Firestore Rules tests
+- [ ] deployment to Firebase Hosting or Vercel
+- [ ] custom backend
+- [ ] team collaboration
+- [ ] role-based access
+- [ ] AI-assisted parser configuration
+- [ ] file upload
+- [ ] audit logs
+- [ ] usage analytics
+
+---
+
+# Verification Checklist Template
+
+Use this after each phase:
+
+```md
+## Verification
+
+- `npm run format`: passed | failed | skipped
+- `npm run lint`: passed | failed | skipped
+- `npm run typecheck`: passed | failed | skipped
+- `npm run test`: passed | failed | skipped
+- `npm run build`: passed | failed | skipped
+- manual Firebase verification: passed | blocked | failed
+- manual browser verification: passed | blocked | failed
+```
+
+---
+
+# Release Note Template
+
+```md
+## Completed
+
+- ...
+
+## Routes Added or Updated
+
+- ...
+
+## Verification
+
+- ...
+
+## Remaining Risks or Blockers
+
+- ...
+
+## Recommended Next Phase
+
+- ...
+```

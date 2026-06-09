@@ -1,0 +1,149 @@
+# Skill: scan-fix-tsc
+
+## Command
+
+```text
+/scan-fix-tsc
+```
+
+Optional:
+
+```text
+/scan-fix-tsc <scope>
+```
+
+Example:
+
+```text
+/scan-fix-tsc parser
+```
+
+## Purpose
+
+Run TypeScript checking, classify errors, and apply the smallest safe fixes for the standalone **Message Number Parser MVP** repository.
+
+Do not perform unrelated refactors.
+
+---
+
+## Required Reading
+
+```text
+1. Read AGENTS.md.
+2. Read CLAUDE.md.
+3. Read ROADMAP.md.
+4. Run:
+   git branch --show-current
+   git status --short
+   git diff --stat
+```
+
+Preserve existing user changes.
+
+---
+
+## Scan Command
+
+Run:
+
+```bash
+npm run typecheck
+```
+
+If the script does not exist, inspect `package.json` and use the closest configured TypeScript check.
+
+---
+
+## Classification
+
+Classify each TypeScript error:
+
+```text
+import path
+missing export
+wrong Firebase type
+wrong Firestore converter or Timestamp type
+React props mismatch
+route param undefined handling
+TanStack Query generic mismatch
+Zustand persist hydration mismatch
+IndexedDB storage adapter mismatch
+parser domain type mismatch
+test type mismatch
+config issue
+unrelated pre-existing issue
+```
+
+Group errors by root cause.
+
+Fix root causes rather than patching symptoms one-by-one.
+
+---
+
+## Fix Rules
+
+- Fix the smallest scope.
+- Do not change architecture unnecessarily.
+- Reuse existing types.
+- Keep parser item values as strings.
+- Keep quantity as number.
+- Keep Firebase Auth user ownership derived from authenticated state.
+- Keep Firestore server state in TanStack Query.
+- Keep local draft state in Zustand.
+- Keep async IndexedDB hydration explicit.
+- Do not suppress errors with broad `any`.
+- Do not add `@ts-ignore` unless the user explicitly approves a temporary workaround.
+- Do not weaken strictness in `tsconfig`.
+- Do not install packages without approval.
+- Do not edit `.env.local`.
+
+---
+
+## Verification
+
+After each logical fix group, rerun:
+
+```bash
+npm run typecheck
+```
+
+Then run the smallest relevant follow-up checks:
+
+```bash
+npm run lint
+npm run test
+npm run build
+```
+
+Use focused tests when possible.
+
+---
+
+## Final Report
+
+```md
+# TypeScript Repair Report
+
+## Initial Errors
+
+- ...
+
+## Root Causes Fixed
+
+- ...
+
+## Changed Files
+
+- ...
+
+## Verification
+
+- `npm run typecheck`: passed | failed
+- `npm run lint`: passed | skipped | failed
+- `npm run test`: passed | skipped | failed
+- `npm run build`: passed | skipped | failed
+
+## Remaining Errors
+
+- none | ...
+```

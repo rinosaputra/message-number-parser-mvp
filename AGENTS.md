@@ -1,0 +1,631 @@
+# AGENTS.md
+
+## Purpose
+
+This file defines the permanent operating rules for AI coding agents working on the standalone **Message Number Parser MVP** repository.
+
+Read this file before modifying any project file. Use `ROADMAP.md` as the source of truth for implementation order and progress. Read `CLAUDE.md` after this file for the concise operational summary.
+
+---
+
+## Product Direction
+
+Build a lightweight standalone web application for parsing semi-structured number messages into auditable aggregated tables.
+
+The MVP journey is:
+
+```text
+Register
+-> Login
+-> Open Dashboard
+-> Paste Raw Message
+-> Run Parser Locally
+-> Inspect Aggregated Table, Raw Groups, JSON, and Trace
+-> Save Result to Firestore
+-> View Parsing History
+-> Open Saved Parsing Detail
+```
+
+The first implementation is intentionally small and client-focused. Do not introduce backend infrastructure unless explicitly approved.
+
+---
+
+## Approved Stack Baseline
+
+Use the following approved baseline:
+
+- Vite
+- React
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- Firebase Authentication
+- Cloud Firestore
+- React Router
+- TanStack Query
+- Zustand
+- IndexedDB through `idb-keyval`
+- Vitest
+- Prettier
+- ESLint
+
+### Explicitly Deferred
+
+Do not implement these before explicit approval:
+
+- custom backend
+- Express
+- Next.js
+- SQL database
+- Prisma
+- Better Auth
+- organization or multi-tenant workspace support
+- RBAC
+- payment provider
+- credits or subscription
+- AI parsing
+- file upload
+- queue or worker
+- external API
+- Firestore persistent offline cache
+- Google Login
+- forgot-password flow
+- email verification
+- admin dashboard
+- deployment automation
+- broad analytics
+
+---
+
+## Dependency Rule
+
+Before introducing any dependency that is not already approved above, explain:
+
+1. purpose;
+2. advantages;
+3. disadvantages;
+4. project impact;
+5. similar alternatives;
+6. recommendation.
+
+Wait for approval before installation.
+
+Do not install overlapping state-management, routing, storage, or UI libraries.
+
+---
+
+## Source Layout
+
+Use:
+
+```text
+src/
+  app/
+  components/
+    ui/
+    shared/
+  features/
+    auth/
+    parser/
+    parsing-history/
+  lib/
+    firebase/
+    storage/
+  pages/
+  main.tsx
+  index.css
+
+firestore.rules
+.env.example
+README.md
+```
+
+Recommended expanded structure:
+
+```text
+src/
+  app/
+    app.tsx
+    router.tsx
+    providers.tsx
+    query-client.ts
+
+  components/
+    ui/
+    shared/
+      app-header.tsx
+      loading-state.tsx
+      empty-state.tsx
+      error-alert.tsx
+
+  features/
+    auth/
+      components/
+      hooks/
+      lib/
+
+    parser/
+      components/
+      constants/
+      lib/
+      stores/
+      types/
+      __TESTS__/
+
+    parsing-history/
+      components/
+      hooks/
+      lib/
+      types/
+
+  lib/
+    firebase/
+      firebase.ts
+      firebase-auth.ts
+      firestore.ts
+
+    storage/
+      indexed-db-storage.ts
+
+  pages/
+    login-page.tsx
+    register-page.tsx
+    dashboard-page.tsx
+    new-parsing-page.tsx
+    parsing-history-page.tsx
+    parsing-detail-page.tsx
+    not-found-page.tsx
+```
+
+---
+
+## Naming Rules
+
+Use:
+
+- `kebab-case` for file and folder names;
+- `camelCase` for variables, functions, object keys, interfaces, types, and enums;
+- `PascalCase` only for React components;
+- `.test.ts` or `.test.tsx` for tests;
+- nearby `__TESTS__/` folders for test files.
+
+Examples:
+
+```text
+parse-number-message.ts
+parser-draft.store.ts
+use-parsing-history-query.ts
+parse-number-message.test.ts
+```
+
+---
+
+## Architecture Rules
+
+- Keep parsing logic outside React components.
+- Use pure functions for parsing transformations.
+- Keep Firebase SDK calls behind repository or helper boundaries.
+- Do not import Firestore SDK directly inside UI components.
+- Keep pages thin. Move reusable UI and logic into feature folders.
+- Prefer simple and explicit code over premature abstraction.
+- Reuse existing shadcn/ui primitives before creating custom base components.
+- Use semantic UI tokens instead of hardcoded colors where practical.
+- Keep the application usable on desktop and mobile.
+
+---
+
+## State Ownership Rules
+
+Use these boundaries strictly:
+
+| State | Owner |
+|---|---|
+| Authenticated Firebase user | Firebase Authentication |
+| Login persistence | Firebase Authentication persistence |
+| Firestore parsing list | TanStack Query |
+| Firestore parsing detail | TanStack Query |
+| Firestore create/delete mutations | TanStack Query |
+| Unsaved raw parser input | Zustand persisted to IndexedDB |
+| Latest unsaved parser result | Zustand persisted to IndexedDB |
+| Selected parser-result tab | Zustand persisted to `localStorage` |
+| Small non-sensitive UI preferences | Zustand persisted to `localStorage` |
+
+### Required Guardrails
+
+- Do not duplicate Firestore records into Zustand.
+- Do not treat Zustand as a replacement for TanStack Query.
+- Do not persist TanStack Query cache manually during the initial MVP.
+- Do not store password, Firebase token, refresh token, or Firebase user objects in Zustand, IndexedDB, `localStorage`, or custom cookies.
+- Clear TanStack Query cache on logout.
+- Keep IndexedDB parser drafts scoped by Firebase UID.
+- Do not automatically delete local IndexedDB drafts on logout.
+- Delete local drafts only after explicit user action.
+
+---
+
+## Cookie and Session Rules
+
+Do not introduce manual authentication cookies in the MVP.
+
+Firebase Authentication owns login persistence.
+
+Use:
+
+```text
+Remember me checked
+-> browserLocalPersistence
+
+Remember me unchecked
+-> browserSessionPersistence
+```
+
+Do not manually write authentication state into:
+
+```text
+document.cookie
+localStorage
+sessionStorage
+IndexedDB
+Zustand
+```
+
+---
+
+## Firestore Rules
+
+Use one top-level collection:
+
+```text
+parsingRecords
+```
+
+Each document must contain:
+
+```text
+userId
+title
+code
+rawInput
+summary
+rawGroups
+aggregatedRows
+trace
+warnings
+createdAt
+updatedAt
+```
+
+Always derive `userId` from the authenticated Firebase user.
+
+Never accept `userId` from a form input.
+
+Use Firestore Security Rules so users can only create, read, update, or delete their own records.
+
+Do not use permissive rules such as:
+
+```text
+allow read, write: if true;
+```
+
+Do not enable Firestore persistent offline cache automatically during the initial MVP.
+
+---
+
+## Parser Requirements
+
+Create a pure function:
+
+```ts
+parseNumberMessage(rawInput: string): ParserResult
+```
+
+The parser must:
+
+1. split the first `=` into code and payload;
+2. split payload by newline;
+3. extract repeated groups globally per row;
+4. support `x` and `*` quantity separators;
+5. tolerate trailing punctuation after quantity;
+6. normalize `.`, `,`, repeated dots, and repeated commas;
+7. preserve numeric values as strings;
+8. preserve leading zeros such as `07`, `04`, `00`, and `03`;
+9. convert only quantity to number;
+10. flatten items;
+11. aggregate duplicate exact-string values;
+12. preserve breakdown arrays;
+13. sort results naturally;
+14. return trace items;
+15. return clear validation errors.
+
+Do not use a simple `row.split("x")` implementation because one row may contain multiple groups.
+
+---
+
+## Required Parser Test Cases
+
+At minimum, test:
+
+1. full default H1 sample;
+2. basic duplicate aggregation;
+3. multiple groups in one row;
+4. `*` quantity separator;
+5. leading-zero preservation;
+6. repeated separator normalization;
+7. missing `=`;
+8. alphabetic item rejection;
+9. trailing punctuation;
+10. exact string grouping for `07` and `7`.
+
+Default H1 summary must be:
+
+```text
+Code: H1
+Source Rows: 12
+Extracted Groups: 13
+Atomic Items: 93
+Total Quantity: 395
+```
+
+---
+
+## Route Rules
+
+Use these routes:
+
+```text
+/login
+/register
+/dashboard
+/parsing/new
+/history
+/history/:parsingId
+```
+
+Behavior:
+
+```text
+/
+-> /dashboard if authenticated
+-> /login if unauthenticated
+```
+
+Protected routes:
+
+```text
+/dashboard
+/parsing/new
+/history
+/history/:parsingId
+```
+
+Public-only routes:
+
+```text
+/login
+/register
+```
+
+Authenticated users opening `/login` or `/register` should be redirected to `/dashboard`.
+
+---
+
+## UI Rules
+
+Use shadcn/ui primitives first.
+
+Required parser-result tabs:
+
+```text
+Table
+Raw Groups
+JSON
+Trace
+```
+
+Required parsing-page actions:
+
+```text
+Run Parser
+Save Result
+Reset Sample
+Clear Input
+Clear Local Draft
+```
+
+Required summary cards:
+
+```text
+Code
+Source Rows
+Extracted Groups
+Atomic Items
+Total Quantity
+Warnings
+```
+
+Show an explicit indicator when the draft is stored locally:
+
+```text
+Draft saved locally on this browser
+```
+
+Do not flash an empty textarea before IndexedDB hydration finishes.
+
+---
+
+## Environment Variable Rules
+
+Create:
+
+```text
+.env.example
+```
+
+With:
+
+```env
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
+```
+
+Rules:
+
+- Never commit `.env.local`.
+- Never place real credentials into `.env.example`.
+- Never print environment values in logs.
+- Validate required environment variables before Firebase initialization.
+- Use developer-friendly errors when variables are missing.
+
+---
+
+## Standard Scripts
+
+Use:
+
+```json
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -b --pretty false",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  }
+}
+```
+
+Do not add scripts for tools that are not installed.
+
+---
+
+## Verification Rules
+
+Run the smallest relevant verification first.
+
+Preferred order:
+
+```text
+1. focused unit test
+2. format
+3. lint
+4. typecheck
+5. full test
+6. build
+7. manual browser verification
+```
+
+Do not hide unrelated failures.
+
+Do not mark roadmap items complete unless verification passes.
+
+If Firebase credentials are not available:
+
+- still run format, lint, typecheck, test, and build;
+- report Firebase manual verification as blocked;
+- do not invent fake credentials;
+- do not automatically create a Firebase project.
+
+---
+
+## Git Rules
+
+Use small logical commits.
+
+Suggested messages:
+
+```text
+chore(app): initialize vite react project
+feat(auth): add firebase email password authentication
+feat(parser): add deterministic message parser
+feat(history): persist parsing records in firestore
+feat(storage): add indexeddb parser drafts
+feat(ui): add parser result views
+test(parser): cover deterministic parsing cases
+docs(readme): add firebase setup instructions
+```
+
+Before committing:
+
+```bash
+git status --short
+git diff --stat
+```
+
+Do not push, merge, rebase, or cherry-pick automatically unless explicitly requested.
+
+---
+
+## Node.js Process Cleanup
+
+Never run:
+
+```text
+taskkill /f /im node.exe
+```
+
+Track the PID created by the active task.
+
+Stop only the verified PID started by that task.
+
+If PID ownership is uncertain, report the remaining process instead of terminating it.
+
+---
+
+## Mandatory Task Workflow
+
+For each scoped implementation task:
+
+```text
+1. Read AGENTS.md.
+2. Read CLAUDE.md.
+3. Read the relevant ROADMAP.md phase.
+4. Audit existing files.
+5. Implement one small logical scope.
+6. Run the smallest relevant verification.
+7. Update ROADMAP.md only after verification passes.
+8. Update README.md when setup, commands, routes, or architecture change.
+9. Review git status and git diff --stat.
+10. Create one logical commit if requested.
+11. Report completed work, changed files, verification, blockers, and commit.
+```
+
+---
+
+## Final Report Format
+
+```md
+## Completed
+
+- ...
+
+## Changed Files
+
+- ...
+
+## Verification
+
+- `command`: passed | failed | blocked | skipped
+
+## Documentation Updated
+
+- ...
+
+## ROADMAP.md Status
+
+- ...
+
+## Remaining Risks or Blockers
+
+- ...
+
+## Commit
+
+- `<hash>` — `<message>`
+```
