@@ -54,6 +54,11 @@ See [Firebase Setup](#firebase-setup) below for the full walk-through.
 | `npm run firebase:emulators`        | Start Auth + Firestore emulators locally                        |
 | `npm run firebase:emulators:seeded` | Start emulators with local data persistence                     |
 | `npm run firebase:emulators:export` | Export emulator data manually                                   |
+| `npm run test:e2e`                  | Run Playwright E2E tests (Chromium)                             |
+| `npm run test:e2e:headed`           | Run Playwright tests in headed mode                             |
+| `npm run test:e2e:ui`               | Open the Playwright UI                                          |
+| `npm run test:e2e:report`           | Open the Playwright HTML report                                 |
+| `npm run playwright:install`        | Install the Chromium browser for Playwright                     |
 
 Run a single test file:
 
@@ -269,3 +274,76 @@ The Phase 2 exit criteria require verifying register/login/logout/redirects/pers
    ```
 
 7. Confirm production Firebase is not touched: with emulators running, every auth call goes to `127.0.0.1:9099`. The emulator guard in `src/lib/firebase/firebase.ts` only connects when `VITE_USE_FIREBASE_EMULATORS=true` and `import.meta.env.DEV` is true.
+
+## Playwright Browser Verification
+
+Reproducible browser-based smoke tests, coding-agent browser automation skills, and a local screenshot workflow.
+
+### Install Browser
+
+```bash
+npm run playwright:install
+```
+
+### Run Public E2E Smoke Test
+
+```bash
+npm run test:e2e
+```
+
+The Playwright config starts Vite on `127.0.0.1:5173` automatically and reuses an existing dev server when one is already running.
+
+### Run Headed Mode
+
+```bash
+npm run test:e2e:headed
+```
+
+### Open Playwright UI
+
+```bash
+npm run test:e2e:ui
+```
+
+### Open HTML Report
+
+```bash
+npm run test:e2e:report
+```
+
+### Protected Pages
+
+Start the Firebase Emulator Suite first:
+
+```bash
+npm run firebase:emulators
+```
+
+Then run the focused E2E test in another terminal:
+
+```bash
+npm run test:e2e
+```
+
+Never use production Firebase credentials as a fallback.
+
+### Screenshot Storage
+
+- Latest intentional UI screenshots: `.screenshots/`
+- Failure artifacts, traces, and reports: `.logs/playwright/`
+
+Screenshots are local review artifacts and are not committed.
+
+### Coding-Agent Browser Skills
+
+Install official Playwright CLI skills for the coding agent:
+
+```bash
+npx playwright-cli install --skills
+```
+
+Inspect the browser interactively:
+
+```bash
+npx playwright-cli --help
+```

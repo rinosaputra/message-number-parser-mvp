@@ -42,3 +42,8 @@ ui-debug.*.log
 *.njsproj
 *.sln
 *.sw?
+
+# Playwright local artifacts
+.logs/playwright/
+.screenshots/
+.playwright-cli/

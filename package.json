@@ -13,6 +13,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "preview": "vite preview",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:report": "playwright show-report .logs/playwright/html-report",
+    "playwright:install": "playwright install chromium",
     "firebase:emulators": "firebase emulators:start --project demo-message-number-parser-mvp --only auth,firestore",
     "firebase:emulators:seeded": "firebase emulators:start --project demo-message-number-parser-mvp --only auth,firestore --import=.firebase-emulator-data --export-on-exit=.firebase-emulator-data",
     "firebase:emulators:export": "firebase emulators:export .firebase-emulator-data --project demo-message-number-parser-mvp"
@@ -36,6 +41,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.60.0",
     "@tailwindcss/postcss": "^4.3.0",
     "@tailwindcss/vite": "^4.3.0",
     "@testing-library/jest-dom": "^6.9.1",

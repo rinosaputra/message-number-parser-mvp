@@ -30,7 +30,7 @@ No custom backend. Firebase Auth + Cloud Firestore is the only server dependency
 
 ## Current State
 
-**Phase 0 — Repository Foundation**, **Phase 1 — Firebase Baseline**, **Phase 1.5 — Firebase Emulator Development Baseline**, and **Phase 2 — Authentication** are complete and verified. The next active phase is **Phase 3 — Deterministic Parser Core** — see [ROADMAP.md](ROADMAP.md).
+**Phase 0 — Repository Foundation**, **Phase 1 — Firebase Baseline**, **Phase 1.5 — Firebase Emulator Development Baseline**, **Phase 1.6 — Playwright Browser Verification Baseline**, and **Phase 2 — Authentication** are complete and verified. The next active phase is **Phase 3 — Deterministic Parser Core** — see [ROADMAP.md](ROADMAP.md).
 
 Read [ROADMAP.md](ROADMAP.md) before any change. Always audit existing files before editing.
 
@@ -207,6 +207,11 @@ npm run format:check   # prettier --check .
 npm run firebase:emulators      # start Auth + Firestore emulators
 npm run firebase:emulators:seeded # start with data persistence
 npm run firebase:emulators:export # export emulator data manually
+npm run test:e2e        # playwright test (chromium)
+npm run test:e2e:headed # playwright test --headed
+npm run test:e2e:ui     # playwright test --ui
+npm run test:e2e:report # playwright show-report .logs/playwright/html-report
+npm run playwright:install # install chromium browser
 ```
 
 Single-test example (once Vitest is installed): `npm run test -- src/features/parser/lib/__TESTS__/parse-number-message.test.ts`.

@@ -644,6 +644,39 @@ If PID ownership is uncertain, report the remaining process instead of terminati
 
 ---
 
+## Playwright Browser Verification Rules
+
+Use Playwright Test for reproducible E2E and smoke tests.
+
+Use Playwright CLI skills for interactive browser inspection and focused screenshots.
+
+Folders:
+
+```text
+tests/e2e/
+.logs/playwright/
+.screenshots/
+```
+
+Rules:
+
+- Store E2E tests in `tests/e2e/`.
+- Store Playwright reports and failure artifacts in `.logs/playwright/`.
+- Store latest intentional UI screenshots only in `.screenshots/`.
+- Ignore `.logs/playwright/`, `.screenshots/`, and `.playwright-cli/`.
+- Use stable screenshot filenames so later captures overwrite earlier captures.
+- Do not commit screenshots.
+- Do not create visual-regression baselines unless explicitly approved.
+- Use Chromium first for rapid MVP verification.
+- Use Firebase Emulator Suite for protected auth and Firestore page verification.
+- Do not use production Firebase as fallback.
+- Start only the local services needed by the focused test.
+- Track processes started by the task.
+- Stop only verified PIDs created by the task.
+- Never run `taskkill /f /im node.exe`.
+
+---
+
 ## Mandatory Task Workflow
 
 For each scoped implementation task:

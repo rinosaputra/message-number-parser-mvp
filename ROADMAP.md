@@ -218,6 +218,48 @@ Provide a safe local Firebase development environment using Firebase Authenticat
 
 ---
 
+# Phase 1.6 — Playwright Browser Verification Baseline
+
+## Goal
+
+Add reproducible browser-based smoke tests, coding-agent browser automation skills, and a local screenshot workflow without introducing visual-regression baselines.
+
+## Checklist
+
+- [x] Review official Playwright Test documentation.
+- [x] Review official Playwright CLI documentation.
+- [x] Install `@playwright/test`.
+- [x] Install Chromium browser.
+- [x] Install official Playwright CLI skills locally.
+- [x] Add `playwright.config.ts`.
+- [x] Configure `tests/e2e/`.
+- [x] Configure `.logs/playwright/`.
+- [x] Configure `.screenshots/`.
+- [x] Ignore Playwright local artifacts.
+- [x] Add `test:e2e`.
+- [x] Add `test:e2e:headed`.
+- [x] Add `test:e2e:ui`.
+- [x] Add `test:e2e:report`.
+- [x] Add `playwright:install`.
+- [x] Add initial public-page smoke test.
+- [x] Document Firebase Emulator prerequisite for protected-page E2E.
+- [x] Document intentional screenshot workflow.
+- [x] Verify public-page E2E.
+- [x] Verify intentional screenshot capture.
+- [x] Confirm no visual-regression baseline is created.
+
+## Exit Criteria
+
+- [x] `npm run test:e2e` passes for the public smoke test.
+- [x] Chromium is installed.
+- [x] Coding agent can use Playwright CLI skills.
+- [x] Focused screenshots can be stored under `.screenshots/`.
+- [x] `.screenshots/` is ignored by Git.
+- [x] `.logs/playwright/` is ignored by Git.
+- [x] Protected-page tests are documented to use Firebase Emulator Suite.
+
+---
+
 # Phase 2 — Authentication
 
 ## Goal
