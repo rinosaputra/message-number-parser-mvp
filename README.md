@@ -225,7 +225,9 @@ Demo Project ID     demo-message-number-parser-mvp
 
 ## Status
 
-Active phase: **Phase 3 — Deterministic Parser Core** (see [`ROADMAP.md`](ROADMAP.md)).
+Active phase: **Phase 5 — Parser UI** (see [`ROADMAP.md`](ROADMAP.md)).
+
+Phase 4 (local persistence: parser-draft store + UI-prefs store) is complete. Phase 5 groups 1–5 are complete. The active parser-result tab persists across refreshes via `localStorage`, and the parser draft persists per-uid in IndexedDB.
 
 ## Phase 2 Routes
 
@@ -236,10 +238,19 @@ Phase 2 wires email-and-password authentication and route protection. Routes ava
 /login             public-only
 /register          public-only
 /dashboard         protected
-/parsing/new       protected (placeholder for Phase 5)
+/parsing/new       protected (Phase 5)
 /history           protected (placeholder for Phase 6)
+/history/:parsingId protected (placeholder for Phase 6)
 /history/:id       protected (placeholder for Phase 6)
 ```
+
+## Parser workflow (Phase 5)
+
+- **Drafts.** The parser page hydrates a UID-scoped IndexedDB draft on mount, so the in-progress message and last result are restored after a refresh. The draft is cleared on logout and via the in-page **Clear draft** button.
+- **Run parser.** Clicking **Run parser** invokes the local deterministic parser (no Firestore yet). Invalid input is shown in an inline alert and the result view is not re-rendered.
+- **Result view.** The result renders four tabs: **Table** (default), **Raw groups**, **JSON**, **Trace**. The active tab is persisted to `localStorage` via a Zustand store and restored on reload.
+- **Summary.** Summary cards show total/parsed/unparsed, top-group, and zero-line metrics.
+- **Header.** All authenticated pages share an `AppHeader` (logo, current page title, user menu, sign-out).
 
 The auth flow:
 
@@ -295,6 +306,35 @@ The Phase 2 exit criteria require verifying register/login/logout/redirects/pers
    ```
 
 7. Confirm production Firebase is not touched: with emulators running, every auth call goes to `127.0.0.1:9099`. The emulator guard in `src/lib/firebase/firebase.ts` only connects when `VITE_USE_FIREBASE_EMULATORS=true` and `import.meta.env.DEV` is true.
+
+## Phase 4 Local Persistence
+
+Phase 4 added UID-scoped local persistence for parser drafts and UI preferences. No cloud writes happen in this phase.
+
+- **Parser draft store** (`src/features/parser/stores/parser-draft.store.ts`) — Zustand store backed by an `idb-keyval` adapter. Key shape: `message-number-parser:<uid>:parser-draft`. Hydrated on auth via `useParserDraftHydration(uid)`. Cleared on logout and via `useClearLocalDraft()`.
+- **UI preferences store** (`src/features/parser/stores/ui-prefs.store.ts`) — Persisted to `localStorage` under `mnp.uiPrefs.v1`. Intentionally **not** UID-scoped — UI prefs follow the browser, not the account. `skipHydration: true` is configured so a future hydration orchestration hook can drive rehydration deterministically.
+- **Firestore offline cache** — still disabled (intentional). See [Firestore Persistent Offline Cache](#firestore-persistent-offline-cache).
+
+Manual verification:
+
+1. Sign in, open `/parsing/new`, paste a message, click **Run parser**, then refresh the page. The textarea and result should restore.
+2. Open DevTools → Application → IndexedDB → `message-number-parser` → `mnp-drafts`. Confirm a single entry with key `<uid>:parser-draft`.
+3. Switch the result tab to **JSON**, then refresh — the active tab should be **JSON**.
+4. Click **Clear draft** (in the input card) and confirm. The textarea should empty and the IndexedDB entry should be removed.
+5. Click **Sign out** in the header. The IndexedDB draft for that UID should remain (a future sign-in will re-hydrate it), but the in-memory store is reset.
+
+## Phase 5 Parser UI Verification
+
+Phase 5 wires the parser page UI: shared `AppHeader`, parser input, draft indicator, validation, summary cards, and a four-tab result view (Table / Raw groups / JSON / Trace). The active tab is persisted via the Phase 4 UI preferences store.
+
+1. With the Firebase Auth + Firestore emulators running, sign in and open `/parsing/new`.
+2. The header should show the app logo, the current page title, your email, and a sign-out button.
+3. Type a message into the textarea, click **Run parser**. The result view should render with summary cards and the **Table** tab selected by default.
+4. Click each tab (Table → Raw groups → JSON → Trace) and confirm the result view updates.
+5. Refresh the page — the active tab should be restored from `localStorage`.
+6. Paste an invalid message (e.g. only whitespace) and click **Run parser**. The inline alert should appear and the previous result should not be replaced.
+7. Click **Clear draft** in the input card; the confirmation dialog should require explicit confirmation before clearing.
+8. Resize the window to a mobile viewport (≤ 480 px) and confirm the header collapses cleanly and the result table scrolls horizontally inside its card.
 
 ## Playwright Browser Verification
 

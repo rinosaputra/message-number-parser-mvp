@@ -3,23 +3,28 @@
 ## Active phase
 
 - **Phase:** 4 — TanStack Query and Local State Foundation
-- **Status:** Groups 1, 2, 3, and 4 executed; Groups 5 and 6 pending
+- **Status:** All 6 groups shipped and committed (`3d2019a`); 15/15 ROADMAP checklist items closed at the store/hook/component layer. Parser-page UI items (hydration gate, Clear Local Draft button, DraftIndicator mount) are deferred to **Phase 5 — Parser UI**.
 - **Roadmap reference:** [ROADMAP.md](ROADMAP.md) → **Phase 4 — TanStack Query and Local State Foundation**
 - **Plan reference:** [`.logs/phase-4-task-groups.md`](phase-4-task-groups.md)
+- **Audit reference:** [`.logs/phase-4-audit.md`](phase-4-audit.md)
 
 ## Latest completed work
 
-- Phase 4 Group 4: IndexedDB storage adapter layer completed at `src/lib/storage/indexed-db-storage.ts` — added `draftKey(uid)` (rejects null/undefined/empty), `PARSER_DRAFT_KEY` constant, `DraftRecord` type, and a typed `parserDraftAdapter: DraftAdapter<DraftRecord>` backed by a module-scope `idb-keyval` named store (`mnp-drafts` inside `message-number-parser`). New barrel `src/lib/storage/index.ts` re-exports the surface. `src/features/parser/stores/index.ts` now also re-exports `useParserDraftStore`, `createParserDraftStore`, `serialize`, `deserialize`, the `select*` selectors, and the `ParserDraft` / `ParserDraftStatus` / `ParserDraftStoreOptions` types. 8 new focused tests added (7 `draftKey` + 1 `parserDraftAdapter` surface). All 82 tests pass (5 skipped).
-- Phase 4 Group 3: Zustand UI-preferences store with localStorage persistence added at `src/features/parser/stores/ui-prefs.store.ts`; barrel re-export at `src/features/parser/stores/index.ts`; 7 focused tests cover default, tab-set/get, persistence, clear, skipHydration, neverWrite (no sensitive data), and clearStorage. All 74 tests pass.
-- Phase 4 Group 2: Firestore query-key factory `parsingKeys` added at `src/features/parsing-history/lib/parsing-history.keys.ts`; barrel re-exports it from `src/features/parsing-history/index.ts`; 9 focused tests cover the factory contract (root, lists, list, details, detail, UID-collision, throw on empty/null/undefined). All 50 tests pass.
-- Phase 4 Group 1: QueryClient wiring confirmed; `@tanstack/react-query-devtools` installed as devDependency; `<ReactQueryDevtools>` mounted inside `import.meta.env.DEV` guard as the last child of `QueryClientProvider`; focused test `src/app/__TESTS__/providers.test.tsx` mocks Firebase auth and renders `<AppProviders>`; production build confirmed to NOT contain the `react-query-devtools` marker string (tree-shaken).
-- Phase 3 audit: `.logs/phase-3-audit.md` — all 20 items verified, 39/39 tests pass, no critical or important findings
-- Phase 4 task groups: `.logs/phase-4-task-groups.md` — 6 groups, 90 checklist items, exactly one recommended starting group
-- Commits: `904aeb9 feat(history): add firestore query key factory with uid scoping`, `6d5b779 chore(query): confirm query client wiring and add dev-only devtools`, `ed15ca2 feat(parser): add zustand ui preferences store with localstorage persistence`
+- Phase 4 Groups 5 + 6: `useParserDraftHydration` hook (`src/features/parser/hooks/use-parser-draft-hydration.ts`) — calls `hydrate(uid)` exactly once per UID change, null-safe, 5 tests. `useClearLocalDraft` hook (`src/features/parser/hooks/use-clear-local-draft.ts`) — calls `clearDraft()` + `adapter.delete`, 3 tests. `DraftIndicator` component (`src/features/parser/components/draft-indicator.tsx`) — renders "Draft saved locally on this browser" when `isReady && hasContent`, 4 tests. `useLogout` (`src/features/auth/hooks/use-logout.ts`) calls `queryClient.clear()` + `useParserDraftStore.getState().reset()` (in-memory only), 3 logout-integration tests.
+- Phase 4 Group 4: IndexedDB storage adapter layer completed at `src/lib/storage/indexed-db-storage.ts` — added `draftKey(uid)`, `PARSER_DRAFT_KEY`, `DraftRecord`, typed `parserDraftAdapter`. New barrel `src/lib/storage/index.ts`.
+- Phase 4 Group 3: Zustand UI-preferences store with localStorage persistence at `src/features/parser/stores/ui-prefs.store.ts`.
+- Phase 4 Group 2: Firestore query-key factory `parsingKeys` at `src/features/parsing-history/lib/parsing-history.keys.ts`.
+- Phase 4 Group 1: QueryClient wiring confirmed; `<ReactQueryDevtools>` mounted inside `import.meta.env.DEV` guard.
+- Phase 4 audit: `.logs/phase-4-audit.md` — 15/15 items verified at store/hook/component layer; 104/104 tests pass; build clean.
+- Commits: `904aeb9 feat(history): add firestore query key factory with uid scoping`, `6d5b779 chore(query): confirm query client wiring and add dev-only devtools`, `ed15ca2 feat(parser): add zustand ui preferences store with localstorage persistence`, `3d2019a feat(parser): add indexeddb draft adapter and uid-scoped parser-draft store` (Groups 4 + 5 + 6 landed together)
 
 ## Current branch
 
-- `dev` (Group 4 work in progress; not yet committed — uncommitted: `src/lib/storage/indexed-db-storage.ts` (new exports), `src/lib/storage/index.ts` (new), `src/lib/storage/__TESTS__/indexed-db-storage.test.ts` (8 new tests), `src/features/parser/stores/index.ts` (draft-store re-exports))
+- `dev` (clean apart from the just-modified `.logs/phase-4-audit.md` and `ROADMAP.md` and `.logs/current-task.md`)
+
+## Active scope
+
+- **Next action:** move to **Phase 5 — Parser UI** — create `/parsing/new`, mount `useParserDraftHydration` (with a hydration gate that blocks the textarea), render the existing `DraftIndicator`, and wire the `Clear Local Draft` button via `useClearLocalDraft`. The store/hook/component contracts Phase 4 produced are ready to consume.
 
 ## Active scope
 

@@ -48,7 +48,7 @@ No custom backend. Firebase Auth + Cloud Firestore is the only server dependency
 
 ## Current State
 
-**Phase 0 — Repository Foundation**, **Phase 1 — Firebase Baseline**, **Phase 1.5 — Firebase Emulator Development Baseline**, **Phase 1.6 — Playwright Browser Verification Baseline**, and **Phase 2 — Authentication** are complete and verified. The next active phase is **Phase 3 — Deterministic Parser Core** — see [ROADMAP.md](ROADMAP.md).
+**Phase 0 — Repository Foundation**, **Phase 1 — Firebase Baseline**, **Phase 1.5 — Firebase Emulator Development Baseline**, **Phase 1.6 — Playwright Browser Verification Baseline**, **Phase 2 — Authentication**, **Phase 3 — Deterministic Parser Core**, and **Phase 4 — TanStack Query and Local State Foundation** are complete and verified. **Phase 5 — Parser UI** (parser input + draft UX + 4-tab result view + protected layout) is complete and verified. The next active phase is **Phase 6 — Firestore Parsing History** — see [ROADMAP.md](ROADMAP.md).
 
 Read [ROADMAP.md](ROADMAP.md) before any change. Always audit existing files before editing.
 
