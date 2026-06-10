@@ -31,3 +31,4 @@ export {
 } from "./firestore-parser-versions";
 
 export { FirestoreAuthError, PublishedVersionImmutableError } from "./parser-config.errors";
+export { parserConfigKeys } from "./parser-config.keys";

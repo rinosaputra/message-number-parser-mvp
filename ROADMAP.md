@@ -271,26 +271,26 @@ Each user-owned document must include `userId`. Never accept `userId` from form 
 
 ### Types and Validation
 
-- [ ] Define parser-preset types.
-- [ ] Define parser-version types.
-- [ ] Define transformation-step types.
-- [ ] Define example-case types.
-- [ ] Define output-configuration types.
-- [ ] Define parser-version lifecycle: `draft` and `published`.
-- [ ] Add Zod schemas for Firestore write boundaries.
-- [ ] Add schema version field for future migrations.
+- [x] Define parser-preset types.
+- [x] Define parser-version types.
+- [x] Define transformation-step types.
+- [x] Define example-case types.
+- [x] Define output-configuration types.
+- [x] Define parser-version lifecycle: `draft` and `published`.
+- [x] Add Zod schemas for Firestore write boundaries.
+- [x] Add schema version field for future migrations.
 
 ### Firestore Repositories
 
-- [ ] Create parser-preset repository.
-- [ ] Create parser-version repository.
-- [ ] Create example-case repository.
-- [ ] Derive `userId` from Firebase Auth.
-- [ ] Add `serverTimestamp()` for create and update timestamps.
-- [ ] Prevent updates to published parser versions.
-- [ ] Add query-key factory entries.
-- [ ] Add TanStack Query list, detail, create, update, publish, and delete hooks.
-- [ ] Invalidate relevant caches after mutations.
+- [x] Create parser-preset repository.
+- [x] Create parser-version repository.
+- [x] Create example-case repository.
+- [x] Derive `userId` from Firebase Auth.
+- [x] Add `serverTimestamp()` for create and update timestamps.
+- [x] Prevent updates to published parser versions.
+- [x] Add query-key factory entries.
+- [x] Add TanStack Query list, detail, create, update, publish, and delete hooks.
+- [x] Invalidate relevant caches after mutations.
 
 ### Firestore Security Rules
 
