@@ -119,10 +119,10 @@ service cloud.firestore {
       match /versions/{versionId} {
         allow read: if isExistingOwner();
 
-        // Create: must start as a draft. `parserPresetId` must match the
-        // path so a caller cannot smuggle a child under another owner's
-        // tree. `versionNumber` is a non-negative integer. No
-        // `published*` fields on draft creation.
+        // Create (draft): must start as a draft. `parserPresetId` must
+        // match the path so a caller cannot smuggle a child under
+        // another owner's tree. `versionNumber` is a non-negative
+        // integer. No `published*` fields on draft creation.
         allow create: if isOwner(request.resource.data.userId)
           && request.resource.data.parserPresetId == presetId
           && request.resource.data.lifecycle == "draft"
@@ -131,7 +131,26 @@ service cloud.firestore {
           && request.resource.data.versionNumber >= 0
           && request.resource.data.createdAt == request.time
           && request.resource.data.updatedAt == request.time
-          && !("publishedAt" in request.resource.data)
+          && !("publishedAt" in request.resource.data);
+
+        // Create (published sibling): the G2 `publishParserVersion`
+        // repository writes a *new* `lifecycle: "published"` document
+        // under the same parent preset (sibling, not in-place update).
+        // The published sibling must carry `publishedAt` and
+        // `updatedAt` server-stamps, the same shape guards as the
+        // draft-create branch, and must not include `publishedSnapshot`
+        // (the snapshot field is no longer part of the published
+        // document shape — the published document is itself the
+        // snapshot).
+        allow create: if isOwner(request.resource.data.userId)
+          && request.resource.data.parserPresetId == presetId
+          && request.resource.data.lifecycle == "published"
+          && request.resource.data.schemaVersion == 1
+          && request.resource.data.versionNumber is int
+          && request.resource.data.versionNumber >= 0
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.publishedAt == request.time
           && !("publishedSnapshot" in request.resource.data);
 
         // Draft → draft update: standard immutable-field check.
@@ -146,29 +165,15 @@ service cloud.firestore {
           && request.resource.data.schemaVersion == resource.data.schemaVersion
           && request.resource.data.createdAt == resource.data.createdAt
           && request.resource.data.updatedAt == request.time
-          && !("publishedAt" in request.resource.data)
-          && !("publishedSnapshot" in request.resource.data);
+          && !("publishedAt" in request.resource.data);
 
-        // Draft → published update: the only sanctioned transition.
-        // `publishedAt` and `publishedSnapshot` must appear, `updatedAt`
-        // must be server-stamped, and the immutable-field contract is
-        // preserved. The G2 publish flow performs this single update.
-        // See the parserPresets update rule for why `isExistingOwner()`
-        // is used in place of the bare `isOwner(resource.data...)` call.
-        allow update: if isExistingOwner()
-          && resource.data.lifecycle == "draft"
-          && request.resource.data.lifecycle == "published"
-          && request.resource.data.userId == resource.data.userId
-          && request.resource.data.parserPresetId == resource.data.parserPresetId
-          && request.resource.data.versionNumber == resource.data.versionNumber
-          && request.resource.data.schemaVersion == resource.data.schemaVersion
-          && request.resource.data.createdAt == resource.data.createdAt
-          && request.resource.data.publishedAt == request.time
-          && request.resource.data.updatedAt == request.time
-          && ("publishedSnapshot" in request.resource.data);
+        // No in-place `draft → published` update is permitted. Publish
+        // always creates a sibling via the published-create branch
+        // above; the source draft is left in place so the user can
+        // keep iterating on it.
 
         // Published versions are immutable — no further updates.
-        // (Implicit: the two `allow update` branches above only accept
+        // (Implicit: the `allow update` branch above only accepts
         // draft sources.)
 
         // Delete: only drafts. Published versions persist as immutable

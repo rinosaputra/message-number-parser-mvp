@@ -158,21 +158,6 @@ describe("parserVersions security rules", () => {
     );
   });
 
-  it("denies creation when lifecycle is not 'draft'", async () => {
-    const ref = versionRef(USER_A.uid);
-    await assertFails(setDoc(ref, baseVersionFields(USER_A.uid, "published")));
-  });
-
-  it("denies creation when a draft carries a publishedSnapshot field", async () => {
-    const ref = versionRef(USER_A.uid);
-    await assertFails(
-      setDoc(ref, {
-        ...baseVersionFields(USER_A.uid, "draft"),
-        publishedSnapshot: { snapshot: true },
-      }),
-    );
-  });
-
   it("denies creation when schemaVersion is not 1", async () => {
     const ref = versionRef(USER_A.uid);
     await assertFails(
@@ -220,48 +205,12 @@ describe("parserVersions security rules", () => {
     await assertFails(updateDoc(ref, { parserPresetId: "some-other-preset" }));
   });
 
-  it("denies updates that transition lifecycle from draft to published without publishedAt + publishedSnapshot", async () => {
-    // The draft→published transition is the only sanctioned lifecycle change
-    // (firestore.rules:153). The transition MUST include both `publishedAt`
-    // and `publishedSnapshot` and re-stamp `updatedAt`; otherwise the
-    // transition rule does not match and the call is denied.
-    await testEnv.withSecurityRulesDisabled(async (context) => {
-      await setDoc(
-        doc(context.firestore(), "parserPresets", PRESET_ID, "versions", VERSION_ID),
-        baseVersionFields(USER_A.uid, "draft"),
-      );
-    });
-    const ref = versionRef(USER_A.uid);
-    await assertFails(updateDoc(ref, { lifecycle: "published" }));
-  });
-
-  it("allows the owner to publish a draft by transitioning to published with publishedAt and publishedSnapshot", async () => {
-    // The G2 `publishParserVersion` repository performs this exact update:
-    // a draft is rewritten in place with `lifecycle: "published"`,
-    // `publishedAt` server-stamped, and the `publishedSnapshot` payload
-    // included. firestore.rules:153 accepts the transition.
-    await testEnv.withSecurityRulesDisabled(async (context) => {
-      await setDoc(
-        doc(context.firestore(), "parserPresets", PRESET_ID, "versions", VERSION_ID),
-        baseVersionFields(USER_A.uid, "draft"),
-      );
-    });
-    const ref = versionRef(USER_A.uid);
-    await assertSucceeds(
-      updateDoc(ref, {
-        lifecycle: "published",
-        publishedAt: serverTimestamp(),
-        publishedSnapshot: { snapshot: true },
-        updatedAt: serverTimestamp(),
-      }),
-    );
-  });
-
-  it("denies the owner from publishing a draft without publishedSnapshot", async () => {
-    // The draft→published branch explicitly requires the field
-    // (firestore.rules:163). The repository's `publishParserVersion`
-    // always sets it, but a hand-crafted call from a misbehaving client
-    // must be rejected.
+  it("denies in-place updates that transition lifecycle from draft to published", async () => {
+    // Publish always creates a sibling via the published-create branch
+    // (firestore.rules versions block). An in-place `updateDoc` from
+    // `draft → published` is not a sanctioned transition and must be
+    // denied by the `draft → draft` update branch (which rejects any
+    // `publishedAt` field on the request).
     await testEnv.withSecurityRulesDisabled(async (context) => {
       await setDoc(
         doc(context.firestore(), "parserPresets", PRESET_ID, "versions", VERSION_ID),
@@ -274,6 +223,91 @@ describe("parserVersions security rules", () => {
         lifecycle: "published",
         publishedAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
+      }),
+    );
+  });
+
+  it("allows the owner to publish a draft as a sibling published document", async () => {
+    // The G2 `publishParserVersion` repository performs this exact
+    // write: it reads the draft, then `setDoc`s a new
+    // `lifecycle: "published"` sibling under the same parent preset.
+    // The published-create branch (firestore.rules versions block)
+    // requires `publishedAt` and `updatedAt` server-stamps, the same
+    // shape guards as the draft-create branch, and rejects
+    // `publishedSnapshot` (no longer part of the published shape).
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(
+        doc(context.firestore(), "parserPresets", PRESET_ID, "versions", VERSION_ID),
+        baseVersionFields(USER_A.uid, "draft"),
+      );
+    });
+    const ctx = testEnv.authenticatedContext(USER_A.uid);
+    const publishedRef = doc(
+      ctx.firestore(),
+      "parserPresets",
+      PRESET_ID,
+      "versions",
+      "published-sibling",
+    );
+    await assertSucceeds(
+      setDoc(publishedRef, {
+        ...baseVersionFields(USER_A.uid, "draft"),
+        lifecycle: "published",
+        publishedAt: serverTimestamp(),
+      }),
+    );
+  });
+
+  it("denies the owner from creating a published sibling without publishedAt", async () => {
+    // The published-create branch explicitly requires `publishedAt`
+    // (firestore.rules versions block). A hand-crafted call from a
+    // misbehaving client must be rejected.
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(
+        doc(context.firestore(), "parserPresets", PRESET_ID, "versions", VERSION_ID),
+        baseVersionFields(USER_A.uid, "draft"),
+      );
+    });
+    const ctx = testEnv.authenticatedContext(USER_A.uid);
+    const publishedRef = doc(
+      ctx.firestore(),
+      "parserPresets",
+      PRESET_ID,
+      "versions",
+      "published-sibling",
+    );
+    await assertFails(
+      setDoc(publishedRef, {
+        ...baseVersionFields(USER_A.uid, "draft"),
+        lifecycle: "published",
+      }),
+    );
+  });
+
+  it("denies the owner from creating a published sibling with a publishedSnapshot field", async () => {
+    // The published-create branch forbids `publishedSnapshot` — the
+    // published document *is* the snapshot, so a nested snapshot field
+    // is dead weight and signals a misuse of the API.
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(
+        doc(context.firestore(), "parserPresets", PRESET_ID, "versions", VERSION_ID),
+        baseVersionFields(USER_A.uid, "draft"),
+      );
+    });
+    const ctx = testEnv.authenticatedContext(USER_A.uid);
+    const publishedRef = doc(
+      ctx.firestore(),
+      "parserPresets",
+      PRESET_ID,
+      "versions",
+      "published-sibling",
+    );
+    await assertFails(
+      setDoc(publishedRef, {
+        ...baseVersionFields(USER_A.uid, "draft"),
+        lifecycle: "published",
+        publishedAt: serverTimestamp(),
+        publishedSnapshot: { snapshot: true },
       }),
     );
   });
