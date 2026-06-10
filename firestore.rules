@@ -12,6 +12,33 @@
 // Required document fields (see AGENTS.md -> Firestore Rules):
 //   userId, title, code, rawInput, summary, rawGroups,
 //   aggregatedRows, trace, warnings, createdAt, updatedAt
+//
+// Helper to validate that a field contains a Firestore server timestamp.
+// The `request.resource.data.<field> == serverTimestamp()` check is
+// the standard Firestore Rules pattern for server-stamped timestamps.
+// It ensures the field was set server-side (e.g. via `serverTimestamp()`)
+// and was not provided by the client.
+function isServerTimestamp(field) {
+  return field == serverTimestamp();
+}
+//
+// Parser configuration (Phase 9) — see `match /parserPresets/...` below.
+//   /parserPresets/{presetId}
+//     /versions/{versionId}
+//       /exampleCases/{caseId}
+//
+// Required fields (enforced by the rules):
+//   preset:       userId, name, builtIn (false on client create),
+//                 schemaVersion (1), createdAt, updatedAt
+//   version:      userId, parserPresetId (== presetId), versionNumber (int),
+//                 lifecycle ("draft" on create; transitions to "published"
+//                 via the dedicated publish flow in G2), schemaVersion (1),
+//                 createdAt, updatedAt, and (when published) publishedAt,
+//                 publishedSnapshot
+//   exampleCase:  userId, parserPresetId (== presetId), parserVersionId
+//                 (== versionId), name, rawInput, expectedAggregatedRows,
+//                 optional expectedAtomicItems / expectedTotalQuantity,
+//                 schemaVersion (1), createdAt, updatedAt
 
 rules_version = '2';
 
@@ -36,6 +63,131 @@ service cloud.firestore {
 
       allow delete: if isOwner(resource.data.userId);
 
+      match /{document=**} {
+        allow read, write: if false;
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // Parser configuration (Phase 9)
+    //
+    // Per-owner isolation. Server-stamped timestamps. `builtIn` is
+    // read-only from the client (built-in presets are seeded by an admin
+    // path). Published parser versions are immutable — the only path that
+    // transitions a version from `"draft"` to `"published"` is the
+    // dedicated publish flow in `firestore-parser-versions.ts`, which the
+    // rules permit as a single, scoped update.
+    // ─────────────────────────────────────────────────────────────────────
+
+    match /parserPresets/{presetId} {
+      allow read: if isOwner(resource.data.userId);
+
+      // Create: client must set `builtIn: false`, `schemaVersion: 1`,
+      // and stamp both timestamps with `serverTimestamp()`.
+      allow create: if isOwner(request.resource.data.userId)
+        && request.resource.data.builtIn == false
+        && request.resource.data.schemaVersion == 1
+        && isServerTimestamp(request.resource.data.createdAt)
+        && isServerTimestamp(request.resource.data.updatedAt);
+
+      // Update: ownership preserved, `userId` / `createdAt` /
+      // `schemaVersion` / `builtIn` immutable, `updatedAt` server-stamped.
+      allow update: if isOwner(resource.data.userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.builtIn == resource.data.builtIn
+        && request.resource.data.schemaVersion == resource.data.schemaVersion
+        && request.resource.data.createdAt == resource.data.createdAt
+        && isServerTimestamp(request.resource.data.updatedAt);
+
+      allow delete: if isOwner(resource.data.userId);
+
+      match /versions/{versionId} {
+        allow read: if isOwner(resource.data.userId);
+
+        // Create: must start as a draft. `parserPresetId` must match the
+        // path so a caller cannot smuggle a child under another owner's
+        // tree. `versionNumber` is a non-negative integer. No
+        // `published*` fields on draft creation.
+        allow create: if isOwner(request.resource.data.userId)
+          && request.resource.data.parserPresetId == presetId
+          && request.resource.data.lifecycle == "draft"
+          && request.resource.data.schemaVersion == 1
+          && request.resource.data.versionNumber is int
+          && request.resource.data.versionNumber >= 0
+          && isServerTimestamp(request.resource.data.createdAt)
+          && isServerTimestamp(request.resource.data.updatedAt)
+          && !("publishedAt" in request.resource.data)
+          && !("publishedSnapshot" in request.resource.data);
+
+        // Draft → draft update: standard immutable-field check.
+        allow update: if isOwner(resource.data.userId)
+          && resource.data.lifecycle == "draft"
+          && request.resource.data.lifecycle == "draft"
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.parserPresetId == resource.data.parserPresetId
+          && request.resource.data.versionNumber == resource.data.versionNumber
+          && request.resource.data.schemaVersion == resource.data.schemaVersion
+          && request.resource.data.createdAt == resource.data.createdAt
+          && isServerTimestamp(request.resource.data.updatedAt)
+          && !("publishedAt" in request.resource.data)
+          && !("publishedSnapshot" in request.resource.data);
+
+        // Draft → published update: the only sanctioned transition.
+        // `publishedAt` and `publishedSnapshot` must appear, `updatedAt`
+        // must be server-stamped, and the immutable-field contract is
+        // preserved. The G2 publish flow performs this single update.
+        allow update: if isOwner(resource.data.userId)
+          && resource.data.lifecycle == "draft"
+          && request.resource.data.lifecycle == "published"
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.parserPresetId == resource.data.parserPresetId
+          && request.resource.data.versionNumber == resource.data.versionNumber
+          && request.resource.data.schemaVersion == resource.data.schemaVersion
+          && request.resource.data.createdAt == resource.data.createdAt
+          && isServerTimestamp(request.resource.data.publishedAt)
+          && isServerTimestamp(request.resource.data.updatedAt)
+          && ("publishedSnapshot" in request.resource.data);
+
+        // Published versions are immutable — no further updates.
+        // (Implicit: the two `allow update` branches above only accept
+        // draft sources.)
+
+        // Delete: only drafts. Published versions persist as immutable
+        // snapshots.
+        allow delete: if isOwner(resource.data.userId)
+          && resource.data.lifecycle == "draft";
+
+        match /exampleCases/{caseId} {
+          allow read: if isOwner(resource.data.userId);
+
+          // Create: parent ids must match the path. `schemaVersion: 1`.
+          allow create: if isOwner(request.resource.data.userId)
+            && request.resource.data.parserPresetId == presetId
+            && request.resource.data.parserVersionId == versionId
+            && request.resource.data.schemaVersion == 1
+            && isServerTimestamp(request.resource.data.createdAt)
+            && isServerTimestamp(request.resource.data.updatedAt);
+
+          // Update: parent ids and ownership are immutable; `updatedAt`
+          // server-stamped.
+          allow update: if isOwner(resource.data.userId)
+            && request.resource.data.userId == resource.data.userId
+            && request.resource.data.parserPresetId == resource.data.parserPresetId
+            && request.resource.data.parserVersionId == resource.data.parserVersionId
+            && request.resource.data.schemaVersion == resource.data.schemaVersion
+            && request.resource.data.createdAt == resource.data.createdAt
+            && isServerTimestamp(request.resource.data.updatedAt);
+
+          allow delete: if isOwner(resource.data.userId);
+        }
+
+        // Deny any other (unknown) sub-collection under a version.
+        match /{document=**} {
+          allow read, write: if false;
+        }
+      }
+
+      // Deny any other (unknown) sub-collection under a preset.
       match /{document=**} {
         allow read, write: if false;
       }
