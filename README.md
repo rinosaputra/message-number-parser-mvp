@@ -69,29 +69,31 @@ See [Firebase Setup](#firebase-setup) below for the production-mode walk-through
 
 ## Scripts
 
-| Command                             | What it does                                                    |
-| ----------------------------------- | --------------------------------------------------------------- |
-| `npm run dev`                       | Start Firebase Emulator Suite and Vite together                 |
-| `npm run dev:web`                   | Start the Vite dev server only (emulator must already run)      |
-| `npm run dev:seeded`                | Start emulators (with persisted data) and Vite together         |
-| `npm run build`                     | Type-check (`tsc -b`) and produce a production build in `dist/` |
-| `npm run preview`                   | Preview the production build locally                            |
-| `npm run lint`                      | Run ESLint                                                      |
-| `npm run typecheck`                 | Run `tsc -b --pretty false`                                     |
-| `npm run test`                      | Run Vitest once                                                 |
-| `npm run test:watch`                | Run Vitest in watch mode                                        |
-| `npm run format`                    | Format the repository with Prettier                             |
-| `npm run format:check`              | Verify Prettier formatting (CI-friendly)                        |
-| `npm run firebase:emulators`        | Start Auth + Firestore + Hosting emulators locally              |
-| `npm run firebase:emulators:seeded` | Start emulators with local data persistence                     |
-| `npm run firebase:emulators:export` | Export emulator data manually                                   |
-| `npm run firebase:hosting:emulator` | Build and start the Hosting Emulator (`127.0.0.1:5000`)         |
-| `npm run firebase:deploy:hosting`   | Build and deploy Hosting to a Firebase project                  |
-| `npm run test:e2e`                  | Run Playwright E2E tests (Chromium)                             |
-| `npm run test:e2e:headed`           | Run Playwright tests in headed mode                             |
-| `npm run test:e2e:ui`               | Open the Playwright UI                                          |
-| `npm run test:e2e:report`           | Open the Playwright HTML report                                 |
-| `npm run playwright:install`        | Install the Chromium browser for Playwright                     |
+| Command                             | What it does                                                                             |
+| ----------------------------------- | ---------------------------------------------------------------------------------------- |
+| `npm run dev`                       | Start Firebase Emulator Suite and Vite together                                          |
+| `npm run dev:web`                   | Start the Vite dev server only (emulator must already run)                               |
+| `npm run dev:seeded`                | Start emulators (with persisted data) and Vite together                                  |
+| `npm run build`                     | Type-check (`tsc -b`) and produce a production build in `dist/`                          |
+| `npm run preview`                   | Preview the production build locally                                                     |
+| `npm run lint`                      | Run ESLint                                                                               |
+| `npm run typecheck`                 | Run `tsc -b --pretty false`                                                              |
+| `npm run test`                      | Run Vitest once (excludes `*.rules.test.ts`; they need the Firestore Emulator)           |
+| `npm run test:watch`                | Run Vitest in watch mode                                                                 |
+| `npm run test:rules`                | Run the Firestore rules test suite — requires the Firestore Emulator on `127.0.0.1:8080` |
+| `npm run typecheck:rules`           | Type-check only the rules-test files (uses `tsconfig.rules.json`)                        |
+| `npm run format`                    | Format the repository with Prettier                                                      |
+| `npm run format:check`              | Verify Prettier formatting (CI-friendly)                                                 |
+| `npm run firebase:emulators`        | Start Auth + Firestore + Hosting emulators locally                                       |
+| `npm run firebase:emulators:seeded` | Start emulators with local data persistence                                              |
+| `npm run firebase:emulators:export` | Export emulator data manually                                                            |
+| `npm run firebase:hosting:emulator` | Build and start the Hosting Emulator (`127.0.0.1:5000`)                                  |
+| `npm run firebase:deploy:hosting`   | Build and deploy Hosting to a Firebase project                                           |
+| `npm run test:e2e`                  | Run Playwright E2E tests (Chromium)                                                      |
+| `npm run test:e2e:headed`           | Run Playwright tests in headed mode                                                      |
+| `npm run test:e2e:ui`               | Open the Playwright UI                                                                   |
+| `npm run test:e2e:report`           | Open the Playwright HTML report                                                          |
+| `npm run playwright:install`        | Install the Chromium browser for Playwright                                              |
 
 Run a single test file:
 
@@ -110,6 +112,7 @@ src/
   features/
     auth/           # components, hooks, lib
     parser/         # components, constants, lib, stores, types, __TESTS__/
+    parser-config/  # Phase 9 — types, repositories, hooks, built-in parsers
     parsing-history/
   lib/
     firebase/    # firebase.ts, firebase-auth.ts, firestore.ts
@@ -122,6 +125,35 @@ src/
 ```
 
 Conventions: `kebab-case` files and folders, `camelCase` variables/functions/types, `PascalCase` React components only, tests in nearby `__TESTS__/` folders.
+
+## Built-in vs User-Created Parser Presets
+
+The parser-config domain (Phase 9) introduces two kinds of parser
+identities, and it is worth keeping the distinction clear:
+
+- **Built-in presets** ship with the application and live in an
+  in-memory registry at
+  `src/features/parser-config/lib/built-in-parsers.ts`. The H1 parser
+  (`parseNumberMessage`) is the only entry today. Built-in presets
+  cannot be created, updated, or deleted by any client — `firestore.rules`
+  rejects any write that has `builtIn: true` on a `parserPresets/{id}`
+  document, and the in-memory registry is the runtime source of truth
+  for the executor. To execute a built-in parser from the UI, call
+  `executeBuiltInParser("h1", rawInput)` from
+  `src/features/parser-config/lib/built-in-parser.helpers.ts`.
+- **User-created presets** live in Firestore under
+  `parserPresets/{parserPresetId}` and follow the per-user isolation
+  rules from G4. The user owns the preset, its draft and published
+  versions, and its example cases. The Parser Builder UI (Phase 11)
+  will create, list, and execute these.
+
+Phase 11 will add a parser-picker on `/parsing/new` that lets the user
+choose between a built-in parser and one of their own published
+parser versions. Until that lands, `/parsing/new` continues to call
+`parseNumberMessage` directly and the built-in registry is a pure
+module that no UI yet consumes — but Phase 11 code can import
+`BUILT_IN_PARSERS` and the helpers from `@/features/parser-config`
+without further plumbing.
 
 ## Environment Variables
 
