@@ -13,6 +13,8 @@
     "typecheck": "tsc -b --pretty false",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:rules": "vitest run --config ./vitest.config.rules.ts",
+    "typecheck:rules": "tsc -p ./tsconfig.rules.json --pretty false",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "preview": "vite preview",
@@ -21,10 +23,10 @@
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:report": "playwright show-report .logs/playwright/html-report",
     "playwright:install": "playwright install chromium",
-    "firebase:emulators": "firebase emulators:start --project demo-message-number-parser-mvp",
-    "firebase:emulators:seeded": "firebase emulators:start --project demo-message-number-parser-mvp --import=.firebase-emulator-data --export-on-exit=.firebase-emulator-data",
-    "firebase:emulators:export": "firebase emulators:export .firebase-emulator-data --project demo-message-number-parser-mvp",
-    "firebase:hosting:emulator": "npm run build && firebase emulators:start --only hosting --project demo-message-number-parser-mvp",
+    "firebase:emulators": "firebase emulators:start --project message-number-parser",
+    "firebase:emulators:seeded": "firebase emulators:start --project message-number-parser --import=.firebase-emulator-data --export-on-exit=.firebase-emulator-data",
+    "firebase:emulators:export": "firebase emulators:export .firebase-emulator-data --project message-number-parser",
+    "firebase:hosting:emulator": "npm run build && firebase emulators:start --only hosting --project message-number-parser",
     "firebase:deploy:hosting": "npm run build && firebase deploy --only hosting"
   },
   "dependencies": {

@@ -26,18 +26,18 @@ The rules must:
 
 ## Files Touched
 
-| File | Change |
-|------|--------|
-| `firestore.rules` | +152 lines (parser-config rules appended) |
+| File                     | Change                                                                                          |
+| ------------------------ | ----------------------------------------------------------------------------------------------- |
+| `firestore.rules`        | +152 lines (parser-config rules appended)                                                       |
 | `firestore.indexes.json` | Already updated in commit `8a12e32` (composite indexes for `parserPresets` and sub-collections) |
 
 ## Rule Coverage Matrix
 
-| Collection | Read (auth) | Create | Update | Delete |
-|------------|-------------|--------|--------|--------|
-| `parserPresets` | owner only (`userId == auth.uid`) | allowed if `userId == auth.uid` and `builtIn == false` | allowed if doc owner, `builtIn == false`, immutable fields preserved | owner only |
-| `parserPresets/{id}/versions` | owner only | allowed if parent preset is owned by auth user | owner only, `lifecycle` change rules enforced | owner only |
-| `parserPresets/{id}/versions/{vid}/exampleCases` | owner only | allowed if parent version exists and is owned | owner only, immutable fields preserved | owner only |
+| Collection                                       | Read (auth)                       | Create                                                 | Update                                                               | Delete     |
+| ------------------------------------------------ | --------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------- | ---------- |
+| `parserPresets`                                  | owner only (`userId == auth.uid`) | allowed if `userId == auth.uid` and `builtIn == false` | allowed if doc owner, `builtIn == false`, immutable fields preserved | owner only |
+| `parserPresets/{id}/versions`                    | owner only                        | allowed if parent preset is owned by auth user         | owner only, `lifecycle` change rules enforced                        | owner only |
+| `parserPresets/{id}/versions/{vid}/exampleCases` | owner only                        | allowed if parent version exists and is owned          | owner only, immutable fields preserved                               | owner only |
 
 ## Validation Enforced
 

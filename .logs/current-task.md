@@ -1,38 +1,46 @@
 ---
-name: current-task
-description: "Active task: validate Phase 9 Group 1 (parser-config types & Zod schemas) and Group 2 (parser-config Firestore repositories)"
+name: phase-9-group-5-snapshot
+description: "Phase 9 Group 5 — Firestore rules tests for parser-config. Current state snapshot taken on user request."
 metadata:
-  type: current-task
+  type: task-snapshot
   phase: 9
-  task-groups: [1, 2]
+  group: 5
+  date: 2026-06-10
 ---
 
-# Current Task — Phase 9 Group 1 & Group 2 Validation
-
-Date: 2026-06-10
-Branch: `dev`
-Last commit: `8a12e32 feat(parser-config): add firestore repositories for presets, versions, and example cases`
+# Phase 9 Group 5 — Current State Snapshot
 
 ## Status
 
-Both Group 1 (parser-domain types & Zod schemas) and Group 2 (parser-config
-Firestore repositories) are **complete and verified**. The audit lives at
-`.logs/tasks/phase-9-group-1-2-audit.md`.
+- All three rules test files exist on disk and are syntactically valid TypeScript (no compile errors).
+- `npm run test:rules` is wired up via `@firebase/rules-unit-testing` against the local Firestore emulator at `127.0.0.1:8080`.
+- 21 of 27 rules tests passing; 5 still failing in `firestore-parser-versions.rules.test.ts` and `firestore-parser-example-cases.rules.test.ts`.
+- `npm run test` (Vitest) is now excluding `*.rules.test.ts` from its default include glob, so the rules suite runs only via `npm run test:rules`.
+- The main `npm run test` suite (253 tests) is passing.
 
-## Verification evidence
+## Remaining failures (last run)
 
-- `npm run format:check`: passed
-- `npm run typecheck`: passed
-- `npm run test -- src/features/parser-config`: passed (74 tests, 4 files)
-- `npm run test`: passed (253 tests, 5 skipped, 0 failed)
-- `npm run lint`: 1 unrelated pre-existing error in `tests/e2e/auth-flow.spec.ts` (`allCookies` unused) — not in scope for Phase 9
+1. `parser-versions.rules.test.ts`:
+   - "denies reads by a non-owner" — evaluation error at `L115:24` (allow read for versions). Hypothesis: `isExistingOwner` dereferences `resource.data` on a doc the read context cannot see, or the emulator short-circuits a "not found" path.
+   - "denies creation when userId does not match auth.uid" — null value at `L124:8` / `L127:8`. The rules check `request.resource.data.parserPresetId` after `userId` check passes; if the spread test fixture has malformed fields the rule engine throws.
+2. `parser-example-cases.rules.test.ts`: 4 tests failing with "Null value error" at the create rule.
+3. `firestore-parser-presets.rules.test.ts`: all green.
 
-## Deviations
+## Hypotheses to investigate next
 
-- `nextVersionNumber` uses read-then-write instead of a `runTransaction` wrapper. The source file documents why. The `versionNumber` field is a monotonic display hint, not a unique key, so concurrent publishes cannot corrupt data.
+- The `isOwner` / `isExistingOwner` helper family: needs a re-read to confirm every call site guards against `resource == null`. The read-rule in the `versions` sub-match uses `isExistingOwner()` which is supposed to be safe; if not, the non-owner read fails.
+- The create rule for example cases may be dereferencing `request.resource.data.parserVersionId` before the `parserPresetId == presetId` check — order of conditions matters when fields are missing.
+- The create rule for parser versions may assume fields like `parserPresetId`, `lifecycle`, `versionNumber` are present; the test fixture must include all of them.
 
-## Next steps
+## Next steps (not yet executed)
 
-Group 3 (TanStack Query keys and hooks) is unblocked. Group 4 (Firestore rules) and Group 5 (rules tests) are independent and can be picked up in parallel. Group 6 (built-in H1 preset) is the last in this phase and depends only on Group 1.
+1. Re-read `firestore.rules` end-to-end, mark every `isOwner` / `isExistingOwner` call site, and confirm each guards `resource` correctly.
+2. Re-read the failing tests' fixtures to confirm they include every required field per the rules.
+3. Re-run `npm run test:rules` after each fix.
+4. Update `.logs/tasks/phase-9-group-5-audit.md` with the final outcome.
+5. Run final verification (format, lint, typecheck, test, build).
+6. Commit.
 
-The unrelated `allCookies` lint error in `tests/e2e/auth-flow.spec.ts` should be fixed before the next phase closes.
+## Commits to be made
+
+- `test(rules): add Phase 9 parser-config rules test suite` (or similar) once green.

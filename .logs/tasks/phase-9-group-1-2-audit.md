@@ -28,20 +28,20 @@ user-facing UI.
 
 ### Source files verified
 
-| File | Status |
-| ---- | ------ |
-| `src/features/parser-config/types/parser-preset.ts` | present, exports `ParserPresetDocument`, `ParserPresetInput`, `ParserPreset` |
-| `src/features/parser-config/types/parser-preset.schema.ts` | present, exports `parserPresetInputSchema` |
-| `src/features/parser-config/types/parser-version.ts` | present, exports `ParserVersionDocument`, `ParserVersionInput`, `ParserVersionPublishedSnapshot`, `ParserVersionLifecycle`, `PARSER_VERSION_LIFECYCLES` |
-| `src/features/parser-config/types/parser-version.schema.ts` | present, exports `parserVersionInputSchema`, `parserVersionLifecycleSchema` |
-| `src/features/parser-config/types/transformation-step.ts` | present, exports `TransformationStep` discriminated union, `TransformationStepType`, `TransformationStepBase`, `TRANSFORMATION_STEP_TYPES` |
-| `src/features/parser-config/types/transformation-step.schema.ts` | present, exports `transformationStepSchema`, `transformationStepTypeSchema` |
-| `src/features/parser-config/types/example-case.ts` | present, exports `ExampleCaseDocument`, `ExampleCaseInput`, `ExampleCase` |
-| `src/features/parser-config/types/example-case.schema.ts` | present, exports `exampleCaseInputSchema` |
-| `src/features/parser-config/types/output-configuration.ts` | present, exports `OutputConfiguration`, `TableColumnConfiguration`, `TableDensity`, etc. |
-| `src/features/parser-config/types/output-configuration.schema.ts` | present, exports `outputConfigurationSchema` |
-| `src/features/parser-config/types/index.ts` | present, barrel re-exports all types and schemas |
-| `src/features/parser-config/__TESTS__/parser-config-schemas.test.ts` | present, 8.1 KB of schema assertions |
+| File                                                                 | Status                                                                                                                                                  |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/features/parser-config/types/parser-preset.ts`                  | present, exports `ParserPresetDocument`, `ParserPresetInput`, `ParserPreset`                                                                            |
+| `src/features/parser-config/types/parser-preset.schema.ts`           | present, exports `parserPresetInputSchema`                                                                                                              |
+| `src/features/parser-config/types/parser-version.ts`                 | present, exports `ParserVersionDocument`, `ParserVersionInput`, `ParserVersionPublishedSnapshot`, `ParserVersionLifecycle`, `PARSER_VERSION_LIFECYCLES` |
+| `src/features/parser-config/types/parser-version.schema.ts`          | present, exports `parserVersionInputSchema`, `parserVersionLifecycleSchema`                                                                             |
+| `src/features/parser-config/types/transformation-step.ts`            | present, exports `TransformationStep` discriminated union, `TransformationStepType`, `TransformationStepBase`, `TRANSFORMATION_STEP_TYPES`              |
+| `src/features/parser-config/types/transformation-step.schema.ts`     | present, exports `transformationStepSchema`, `transformationStepTypeSchema`                                                                             |
+| `src/features/parser-config/types/example-case.ts`                   | present, exports `ExampleCaseDocument`, `ExampleCaseInput`, `ExampleCase`                                                                               |
+| `src/features/parser-config/types/example-case.schema.ts`            | present, exports `exampleCaseInputSchema`                                                                                                               |
+| `src/features/parser-config/types/output-configuration.ts`           | present, exports `OutputConfiguration`, `TableColumnConfiguration`, `TableDensity`, etc.                                                                |
+| `src/features/parser-config/types/output-configuration.schema.ts`    | present, exports `outputConfigurationSchema`                                                                                                            |
+| `src/features/parser-config/types/index.ts`                          | present, barrel re-exports all types and schemas                                                                                                        |
+| `src/features/parser-config/__TESTS__/parser-config-schemas.test.ts` | present, 8.1 KB of schema assertions                                                                                                                    |
 
 ### Checklist coverage
 
@@ -88,16 +88,16 @@ user-facing UI.
 
 ### Source files verified
 
-| File | Status |
-| ---- | ------ |
-| `src/features/parser-config/lib/firestore-parser-presets.ts` | present, exports `createParserPreset`, `renameParserPreset`, `listCurrentUserParserPresets`, `getCurrentUserParserPresetById`, `deleteCurrentUserParserPreset` |
-| `src/features/parser-config/lib/firestore-parser-versions.ts` | present, exports `createDraftParserVersion`, `updateDraftParserVersion`, `publishParserVersion`, `listCurrentUserParserVersions`, `getCurrentUserParserVersionById`, `deleteParserVersion`; helper `nextVersionNumber` re-exported for tests |
-| `src/features/parser-config/lib/firestore-example-cases.ts` | present, exports `addExampleCase`, `listExampleCases`, `updateExampleCase`, `deleteExampleCase` |
-| `src/features/parser-config/lib/parser-config.errors.ts` | present, re-exports `FirestoreAuthError`, defines `PublishedVersionImmutableError` |
-| `src/features/parser-config/lib/index.ts` | present, barrel re-exports repositories and errors |
-| `src/features/parser-config/lib/__TESTS__/firestore-parser-presets.test.ts` | present, 12.7 KB |
-| `src/features/parser-config/lib/__TESTS__/firestore-parser-versions.test.ts` | present, 18.1 KB |
-| `src/features/parser-config/lib/__TESTS__/firestore-example-cases.test.ts` | present, 12.1 KB |
+| File                                                                         | Status                                                                                                                                                                                                                                       |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/features/parser-config/lib/firestore-parser-presets.ts`                 | present, exports `createParserPreset`, `renameParserPreset`, `listCurrentUserParserPresets`, `getCurrentUserParserPresetById`, `deleteCurrentUserParserPreset`                                                                               |
+| `src/features/parser-config/lib/firestore-parser-versions.ts`                | present, exports `createDraftParserVersion`, `updateDraftParserVersion`, `publishParserVersion`, `listCurrentUserParserVersions`, `getCurrentUserParserVersionById`, `deleteParserVersion`; helper `nextVersionNumber` re-exported for tests |
+| `src/features/parser-config/lib/firestore-example-cases.ts`                  | present, exports `addExampleCase`, `listExampleCases`, `updateExampleCase`, `deleteExampleCase`                                                                                                                                              |
+| `src/features/parser-config/lib/parser-config.errors.ts`                     | present, re-exports `FirestoreAuthError`, defines `PublishedVersionImmutableError`                                                                                                                                                           |
+| `src/features/parser-config/lib/index.ts`                                    | present, barrel re-exports repositories and errors                                                                                                                                                                                           |
+| `src/features/parser-config/lib/__TESTS__/firestore-parser-presets.test.ts`  | present, 12.7 KB                                                                                                                                                                                                                             |
+| `src/features/parser-config/lib/__TESTS__/firestore-parser-versions.test.ts` | present, 18.1 KB                                                                                                                                                                                                                             |
+| `src/features/parser-config/lib/__TESTS__/firestore-example-cases.test.ts`   | present, 12.1 KB                                                                                                                                                                                                                             |
 
 ### Checklist coverage
 
