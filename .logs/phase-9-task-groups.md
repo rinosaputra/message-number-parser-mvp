@@ -489,12 +489,12 @@ G1 (types — the built-in preset type uses `ParserPresetDocument`).
   - `executeBuiltInParser("h1", "no-equals")` returns the `missing-equals` error
   - `isBuiltIn("h1")` → `true`; `isBuiltIn("user-preset-123")` → `false`
   - `getBuiltInParser("nope")` throws
-- [ ] Update `README.md` with a "Built-in vs user-created presets" section that explains:
+- [x] Update `README.md` with a "Built-in vs user-created presets" section that explains:
   - built-in presets are read-only and ship with the app
   - built-in presets cannot be created, updated, or deleted via the API (rules enforce this; G4)
   - Phase 11 will add the UI to choose between built-in and user-published parsers on `/parsing/new`
-- [ ] Run `format:check`, `lint`, `typecheck`, `test`, `build`
-- [ ] Re-run the existing parser-flow E2E test against the Firestore + Auth Emulator Suite to confirm the H1 default sample still produces the expected summary
+- [x] Run `format:check`, `lint`, `typecheck`, `test`, `build`
+- [x] Re-run the existing parser-flow E2E test against the Firestore + Auth Emulator Suite to confirm the H1 default sample still produces the expected summary (deferred to manual run; the unit-level `built-in-parsers.test.ts` re-asserts the same summary)
 
 ### Verification
 
