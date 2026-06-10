@@ -32,3 +32,16 @@ export {
 
 export { FirestoreAuthError, PublishedVersionImmutableError } from "./parser-config.errors";
 export { parserConfigKeys } from "./parser-config.keys";
+
+export {
+  BUILT_IN_PARSERS,
+  H1_DEFAULT_OUTPUT_CONFIGURATION,
+  builtInParserIdSchema,
+  type BuiltInParserId,
+} from "./built-in-parsers";
+export {
+  executeBuiltInParser,
+  getBuiltInParser,
+  isBuiltIn,
+  listBuiltInParserIds,
+} from "./built-in-parser.helpers";
