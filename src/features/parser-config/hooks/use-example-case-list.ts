@@ -12,8 +12,7 @@ import { parserConfigKeys } from "@/features/parser-config/lib/parser-config.key
 import type { ExampleCase } from "@/features/parser-config/types/example-case";
 
 export function useExampleCaseList(uid: string, presetId: string, versionId: string) {
-  const isEnabled =
-    uid.length > 0 && presetId.length > 0 && versionId.length > 0;
+  const isEnabled = uid.length > 0 && presetId.length > 0 && versionId.length > 0;
   return useQuery<ExampleCase[]>({
     queryKey: isEnabled
       ? parserConfigKeys.exampleCasesList(uid, presetId, versionId)

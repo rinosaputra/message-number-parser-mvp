@@ -17,10 +17,7 @@ import {
   updateExampleCase,
 } from "@/features/parser-config/lib/firestore-example-cases";
 import { parserConfigKeys } from "@/features/parser-config/lib/parser-config.keys";
-import type {
-  ExampleCase,
-  ExampleCaseInput,
-} from "@/features/parser-config/types/example-case";
+import type { ExampleCase, ExampleCaseInput } from "@/features/parser-config/types/example-case";
 
 export interface SaveExampleCaseInput extends ExampleCaseInput {
   presetId: string;

@@ -20,8 +20,7 @@ export function useDeleteExampleCase(uid: string) {
   const queryClient = useQueryClient();
 
   return useMutation<void, Error, DeleteExampleCaseInput>({
-    mutationFn: ({ presetId, versionId, caseId }) =>
-      deleteExampleCase(presetId, versionId, caseId),
+    mutationFn: ({ presetId, versionId, caseId }) => deleteExampleCase(presetId, versionId, caseId),
     onSuccess: (_data, input) => {
       void queryClient.invalidateQueries({
         queryKey: parserConfigKeys.exampleCasesList(uid, input.presetId, input.versionId),

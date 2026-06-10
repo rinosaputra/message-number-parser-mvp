@@ -13,12 +13,12 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { createParserPreset, renameParserPreset } from "@/features/parser-config/lib/firestore-parser-presets";
+import {
+  createParserPreset,
+  renameParserPreset,
+} from "@/features/parser-config/lib/firestore-parser-presets";
 import { parserConfigKeys } from "@/features/parser-config/lib/parser-config.keys";
-import type {
-  ParserPreset,
-  ParserPresetInput,
-} from "@/features/parser-config/types/parser-preset";
+import type { ParserPreset, ParserPresetInput } from "@/features/parser-config/types/parser-preset";
 
 export interface SaveParserPresetInput {
   /** Existing preset id when renaming; omitted when creating. */

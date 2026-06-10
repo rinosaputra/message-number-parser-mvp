@@ -43,8 +43,7 @@ export const parserConfigKeys = {
     presetId: string,
   ): readonly [typeof ROOT, "presets", "detail", string, string] {
     if (!uid) throw new Error("parserConfigKeys.presetsDetail requires a non-empty uid");
-    if (!presetId)
-      throw new Error("parserConfigKeys.presetsDetail requires a non-empty presetId");
+    if (!presetId) throw new Error("parserConfigKeys.presetsDetail requires a non-empty presetId");
     return [ROOT, "presets", "detail", uid, presetId] as const;
   },
 
@@ -61,8 +60,7 @@ export const parserConfigKeys = {
     presetId: string,
   ): readonly [typeof ROOT, "versions", "list", string, string] {
     if (!uid) throw new Error("parserConfigKeys.versionsList requires a non-empty uid");
-    if (!presetId)
-      throw new Error("parserConfigKeys.versionsList requires a non-empty presetId");
+    if (!presetId) throw new Error("parserConfigKeys.versionsList requires a non-empty presetId");
     return [ROOT, "versions", "list", uid, presetId] as const;
   },
 
@@ -78,8 +76,7 @@ export const parserConfigKeys = {
     versionId: string,
   ): readonly [typeof ROOT, "versions", "detail", string, string, string] {
     if (!uid) throw new Error("parserConfigKeys.versionsDetail requires a non-empty uid");
-    if (!presetId)
-      throw new Error("parserConfigKeys.versionsDetail requires a non-empty presetId");
+    if (!presetId) throw new Error("parserConfigKeys.versionsDetail requires a non-empty presetId");
     if (!versionId)
       throw new Error("parserConfigKeys.versionsDetail requires a non-empty versionId");
     return [ROOT, "versions", "detail", uid, presetId, versionId] as const;
