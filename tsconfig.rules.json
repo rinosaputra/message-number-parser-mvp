@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true,
+    "types": ["node", "vitest/globals"],
+    "typeRoots": ["./node_modules/@types", "./node_modules"]
+  },
+  "include": [
+    "src/features/parser-config/__TESTS__/firestore-*.rules.test.ts",
+    "vitest.config.rules.ts"
+  ],
+  "exclude": ["node_modules", "dist", ".logs", "tests/e2e/**"]
+}
