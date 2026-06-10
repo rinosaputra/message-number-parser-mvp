@@ -13,15 +13,6 @@
 //   userId, title, code, rawInput, summary, rawGroups,
 //   aggregatedRows, trace, warnings, createdAt, updatedAt
 //
-// Helper to validate that a field contains a Firestore server timestamp.
-// The `request.resource.data.<field> == serverTimestamp()` check is
-// the standard Firestore Rules pattern for server-stamped timestamps.
-// It ensures the field was set server-side (e.g. via `serverTimestamp()`)
-// and was not provided by the client.
-function isServerTimestamp(field) {
-  return field == serverTimestamp();
-}
-//
 // Parser configuration (Phase 9) — see `match /parserPresets/...` below.
 //   /parserPresets/{presetId}
 //     /versions/{versionId}
@@ -52,16 +43,32 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    // Null-safe ownership check for the *existing* document. The base
+    // `isOwner()` helper would dereference `resource.data.userId` and
+    // throw a "Null value" error when the document does not exist (e.g.
+    // on a `setDoc`/create operation where the engine also evaluates the
+    // `update` rules). Firestore rules evaluate function arguments
+    // eagerly, so passing `resource.data.userId` into `isOwner(...)`
+    // triggers the null dereference before the `resource != null`
+    // short-circuit can help. Adding `isSignedIn()` as an explicit guard
+    // before the `isOwner()` call means the `&&` short-circuits for
+    // unauthenticated requests without ever touching `resource.data`.
+    function isExistingOwner() {
+      return resource != null
+        && isSignedIn()
+        && isOwner(resource.data.userId);
+    }
+
     match /parsingRecords/{recordId} {
-      allow read: if isOwner(resource.data.userId);
+      allow read: if isExistingOwner();
 
       allow create: if isOwner(request.resource.data.userId)
         && request.resource.data.userId == request.auth.uid;
 
-      allow update: if isOwner(resource.data.userId)
+      allow update: if isExistingOwner()
         && request.resource.data.userId == request.auth.uid;
 
-      allow delete: if isOwner(resource.data.userId);
+      allow delete: if isExistingOwner();
 
       match /{document=**} {
         allow read, write: if false;
@@ -80,29 +87,37 @@ service cloud.firestore {
     // ─────────────────────────────────────────────────────────────────────
 
     match /parserPresets/{presetId} {
-      allow read: if isOwner(resource.data.userId);
+      allow read: if isExistingOwner();
 
       // Create: client must set `builtIn: false`, `schemaVersion: 1`,
-      // and stamp both timestamps with `serverTimestamp()`.
+      // and stamp both timestamps with `serverTimestamp()`. The SDK
+      // converts the sentinel to a real `Timestamp` before the rules
+      // engine sees it; we compare against `request.time` to require a
+      // server-side stamp rather than a client-supplied value.
       allow create: if isOwner(request.resource.data.userId)
         && request.resource.data.builtIn == false
         && request.resource.data.schemaVersion == 1
-        && isServerTimestamp(request.resource.data.createdAt)
-        && isServerTimestamp(request.resource.data.updatedAt);
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
 
       // Update: ownership preserved, `userId` / `createdAt` /
       // `schemaVersion` / `builtIn` immutable, `updatedAt` server-stamped.
-      allow update: if isOwner(resource.data.userId)
+      // `isExistingOwner()` is used (not the bare `isOwner(resource.data...)`
+      // call) so the rule short-circuits cleanly when the document does not
+      // exist — without this, the engine throws a "Null value" error and
+      // the test framework reports a rule-evaluation error rather than a
+      // expected rule-denial.
+      allow update: if isExistingOwner()
         && request.resource.data.userId == resource.data.userId
         && request.resource.data.builtIn == resource.data.builtIn
         && request.resource.data.schemaVersion == resource.data.schemaVersion
         && request.resource.data.createdAt == resource.data.createdAt
-        && isServerTimestamp(request.resource.data.updatedAt);
+        && request.resource.data.updatedAt == request.time;
 
-      allow delete: if isOwner(resource.data.userId);
+      allow delete: if isExistingOwner();
 
       match /versions/{versionId} {
-        allow read: if isOwner(resource.data.userId);
+        allow read: if isExistingOwner();
 
         // Create: must start as a draft. `parserPresetId` must match the
         // path so a caller cannot smuggle a child under another owner's
@@ -114,13 +129,15 @@ service cloud.firestore {
           && request.resource.data.schemaVersion == 1
           && request.resource.data.versionNumber is int
           && request.resource.data.versionNumber >= 0
-          && isServerTimestamp(request.resource.data.createdAt)
-          && isServerTimestamp(request.resource.data.updatedAt)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time
           && !("publishedAt" in request.resource.data)
           && !("publishedSnapshot" in request.resource.data);
 
         // Draft → draft update: standard immutable-field check.
-        allow update: if isOwner(resource.data.userId)
+        // See the parserPresets update rule for why `isExistingOwner()`
+        // is used in place of the bare `isOwner(resource.data...)` call.
+        allow update: if isExistingOwner()
           && resource.data.lifecycle == "draft"
           && request.resource.data.lifecycle == "draft"
           && request.resource.data.userId == resource.data.userId
@@ -128,7 +145,7 @@ service cloud.firestore {
           && request.resource.data.versionNumber == resource.data.versionNumber
           && request.resource.data.schemaVersion == resource.data.schemaVersion
           && request.resource.data.createdAt == resource.data.createdAt
-          && isServerTimestamp(request.resource.data.updatedAt)
+          && request.resource.data.updatedAt == request.time
           && !("publishedAt" in request.resource.data)
           && !("publishedSnapshot" in request.resource.data);
 
@@ -136,7 +153,9 @@ service cloud.firestore {
         // `publishedAt` and `publishedSnapshot` must appear, `updatedAt`
         // must be server-stamped, and the immutable-field contract is
         // preserved. The G2 publish flow performs this single update.
-        allow update: if isOwner(resource.data.userId)
+        // See the parserPresets update rule for why `isExistingOwner()`
+        // is used in place of the bare `isOwner(resource.data...)` call.
+        allow update: if isExistingOwner()
           && resource.data.lifecycle == "draft"
           && request.resource.data.lifecycle == "published"
           && request.resource.data.userId == resource.data.userId
@@ -144,8 +163,8 @@ service cloud.firestore {
           && request.resource.data.versionNumber == resource.data.versionNumber
           && request.resource.data.schemaVersion == resource.data.schemaVersion
           && request.resource.data.createdAt == resource.data.createdAt
-          && isServerTimestamp(request.resource.data.publishedAt)
-          && isServerTimestamp(request.resource.data.updatedAt)
+          && request.resource.data.publishedAt == request.time
+          && request.resource.data.updatedAt == request.time
           && ("publishedSnapshot" in request.resource.data);
 
         // Published versions are immutable — no further updates.
@@ -154,31 +173,33 @@ service cloud.firestore {
 
         // Delete: only drafts. Published versions persist as immutable
         // snapshots.
-        allow delete: if isOwner(resource.data.userId)
+        allow delete: if isExistingOwner()
           && resource.data.lifecycle == "draft";
 
         match /exampleCases/{caseId} {
-          allow read: if isOwner(resource.data.userId);
+          allow read: if isExistingOwner();
 
           // Create: parent ids must match the path. `schemaVersion: 1`.
           allow create: if isOwner(request.resource.data.userId)
             && request.resource.data.parserPresetId == presetId
             && request.resource.data.parserVersionId == versionId
             && request.resource.data.schemaVersion == 1
-            && isServerTimestamp(request.resource.data.createdAt)
-            && isServerTimestamp(request.resource.data.updatedAt);
+            && request.resource.data.createdAt == request.time
+            && request.resource.data.updatedAt == request.time;
 
           // Update: parent ids and ownership are immutable; `updatedAt`
-          // server-stamped.
-          allow update: if isOwner(resource.data.userId)
+          // server-stamped. See the parserPresets update rule for why
+          // `isExistingOwner()` is used in place of the bare
+          // `isOwner(resource.data...)` call.
+          allow update: if isExistingOwner()
             && request.resource.data.userId == resource.data.userId
             && request.resource.data.parserPresetId == resource.data.parserPresetId
             && request.resource.data.parserVersionId == resource.data.parserVersionId
             && request.resource.data.schemaVersion == resource.data.schemaVersion
             && request.resource.data.createdAt == resource.data.createdAt
-            && isServerTimestamp(request.resource.data.updatedAt);
+            && request.resource.data.updatedAt == request.time;
 
-          allow delete: if isOwner(resource.data.userId);
+          allow delete: if isExistingOwner();
         }
 
         // Deny any other (unknown) sub-collection under a version.
